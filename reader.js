@@ -89,7 +89,7 @@ async function openOnline(url){
     number.value=n;
     $('#prev').disabled=n<=1;
     $('#next').disabled=n>=count;
-    const active=sections.findLastIndex(([start])=>start<=n);
+    const active=sections.reduce((index,[start],i)=>start<=n?i:index,0);
     [...contents.children].forEach((a,i)=>{
       if(active===i)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');

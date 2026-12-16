@@ -38,12 +38,49 @@ $('.skip').onclick=e=>{e.preventDefault();main.focus();};
 $('a[href="#top"]').onclick=e=>{e.preventDefault();scrollTo(0,0);$('.brand').focus();};
 const creditLink=(key,text)=>outside(dossier[key][1],(text||dossier[key][0])+' '+icon('open'));
 const copper=t=>`<div class="copper">${t}</div>`;
-function hero(home=false){
-  return `<div class="shore ${home?'home-hero':'bio-hero'}"><div class="wrap banner">
-    <a href="${home?'#bio':'#photos'}" class="portrait" aria-label="${home?'Биография':'Фотографии'}">${portrait}</a>
-    <div class="lead">${copper(home?'Географ <span>·</span> Криолитолог':'Биография')}
+const motto='В поисках следов морских трансгрессий';
+const focusText='Строение и льдистость толщ вечномёрзлых пород над газоносными залежами севера Западной Сибири.';
+function frontispiece(){
+  const ornament='<svg viewBox="0 0 260 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 10h111m38 0h111M127 10l-5-3-5 3 5 3zm6 0 5-3 5 3-5 3zm-3-2-3-4 3-3 3 3zm0 4-3 4 3 3 3-3z"/></svg>';
+  main.innerHTML=`<section class="diary" aria-label="Собрание трудов Юрия Борисовича Баду">
+    <div class="leaves">
+      <div class="engraving" role="img" aria-label="Геологи с молотком и лопатой изучают обнажение многолетнемёрзлых пород на берегу"></div>
+      <div class="front">
+        <div class="author">
+          <a class="etched" href="#bio" aria-label="Биография Юрия Борисовича Баду">${portrait}</a>
+          <div><p class="discipline">Мерзлотовед, криолитолог.</p>
+            <h1>Юрий<br>Борисович<br>Баду</h1>
+          </div>
+        </div>
+        <p class="motto">${motto}</p>
+        ${ornament}
+        <p class="topic">${focusText}</p>
+        <a class="bio-link" href="#bio">Биография ${icon('arrow')}</a>
+      </div>
+      <div class="bookmark" aria-hidden="true"></div>
+      <div class="islands">
+        <a class="papers" href="#works">
+          <span class="vignette" aria-hidden="true"></span>
+          <span><b>Научные труды ${icon('open')}</b><small>Книги, статьи и доклады</small></span>
+        </a>
+        <a class="snapshot" href="#photos/field?n=4">
+          <span class="print"><img alt="Обнажение льда на Гыдане. Фото Ю. Б. Баду" src="assets/field/badu-7-17.jpeg"><i></i><i></i><i></i><i></i></span>
+          <span><b>Фотографии ${icon('open')}</b><small>Полевые наблюдения</small></span>
+        </a>
+        <a class="footage" href="#video">
+          <span class="vignette" aria-hidden="true"></span>
+          <span><b>Видео ${icon('open')}</b><small>Лекции и семинары</small></span>
+        </a>
+      </div>
+    </div>
+  </section>`;
+}
+function hero(){
+  return `<div class="shore bio-hero"><div class="wrap banner">
+    <a href="#photos/people" class="portrait" aria-label="Фотографии">${portrait}</a>
+    <div class="lead">${copper('Биография')}
       <h1>Юрий Борисович <br>Баду</h1>
-      <p>${home?'Кандидат географических наук, доцент.':'Географ, криолитолог, кандидат географических наук.'}<br>Исследователь многолетней мерзлоты Западной Сибири.</p>
+      <p>Мерзлотовед, криолитолог.<br>Кандидат географических наук, доцент.</p>
     </div></div></div>`;
 }
 function titleStrip(title,label='',desc=''){
@@ -55,9 +92,11 @@ function binding(b){
   return `<span class="binding ${b.key}"><img src="assets/${b.cover}" alt=""></span>`;
 }
 function shelf(list){
-  return `<div class="shelf">${list.map(b=>`<a class="volume" href="#work/${b.id}">${binding(b)}
-    <span class="title">${esc(b.title)}</span><span class="year">${b.year}</span>
-  </a>`).join('')}</div>`;
+  return `<div class="shelf">${list.map(b=>`<div class="shelf-entry">
+    <a class="volume" href="#work/${b.id}">${binding(b)}<span class="title">${esc(b.title)}</span></a>
+    <div class="edition"><span class="year">${b.year}</span>
+    ${b.pdf?`<a class="read" href="${esc(readerPath(b.key))}" aria-label="Читать «${esc(b.title)}»">${icon('book')} Читать</a>`:''}</div>
+  </div>`).join('')}</div>`;
 }
 function lineItem(r){
   const label = r.type;
@@ -72,11 +111,10 @@ function lineItem(r){
 const workOrder=(a,b)=>b.year-a.year||Number(/^[A-Za-z]/.test(a.title))-Number(/^[A-Za-z]/.test(b.title));
 let previous=null;
 function catalogue(page,args){
-  const home=page==='home';
   let query=args.get('q')||'';
-  let kind=Object.hasOwn(groups,args.get('type'))?args.get('type'):query?'all':home?'books':'articles';
+  let kind=Object.hasOwn(groups,args.get('type'))?args.get('type'):query?'all':'books';
   let mode=args.get('view')==='list'?'list':args.get('view')==='grid'?'grid':kind==='books'?'grid':'list';
-  main.innerHTML=(home?hero(true):titleStrip('Научные труды'))+`
+  main.innerHTML=titleStrip('Научные труды')+`
     <section class="wrap catalogue" aria-label="Каталог публикаций">
       <form role="search" class="search">
         <label>${icon('search')}<input type="search" aria-label="Название, автор или год" autocomplete="off" placeholder="Название, автор или год"></label>
@@ -115,7 +153,7 @@ function catalogue(page,args){
   }
   function search(){
     query=input.value.trim();
-    kind=query?'all':home?'books':'articles';
+    kind=query?'all':'books';
     mode=kind==='books'?'grid':'list';
     refresh();
   }
@@ -221,7 +259,7 @@ function detail(work,args){
 }
 function biography(){
   main.innerHTML=hero()+`<div class="wrap bio-body">
-    <aside><a href="#photos" class="next">Фотографии ${icon('arrow')}</a>
+    <aside><a href="#photos/people" class="next">Фотографии ${icon('arrow')}</a>
       <a href="#video" class="next">Лекции и доклады ${icon('arrow')}</a>
       <a href="#works" class="next">Научные труды ${icon('arrow')}</a>
     </aside>
@@ -323,7 +361,8 @@ function route(){
   const [key,sub]=path.split('/');
   const args=new URLSearchParams(query);
   const work=key==='work'?works.find(w=>w.id===sub):null;
-  const page=work?'work':Object.hasOwn(pages,key)?key:'home';
+  const page=work?'work':key==='home'&&query?'works':Object.hasOwn(pages,key)?key:'home';
+  document.body.classList.toggle('title-page',page==='home');
   const y=(previous&&previous.hash===(location.hash||'#home'))?previous.y:0;
   if(page!=='work')previous=null;
   document.querySelectorAll('nav a').forEach(a=>{
@@ -331,6 +370,7 @@ function route(){
     else a.removeAttribute('aria-current');
   });
   if(work)detail(work,args);
+  else if(page==='home')frontispiece();
   else if(page==='bio')biography();
   else if(page==='photos')gallery(sub,args);
   else if(page==='video')video();
