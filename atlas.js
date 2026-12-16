@@ -19,7 +19,7 @@ const stations = [
    art:'network', book:'gydan', page:102, caption:'Гыданский полуостров',
    note:'На побережье Гыданской губы ледяные жилы образуют сеть. На поверхности тундры видны замкнутые многоугольники.',
    approach:'M461 150 C464 133 450 121 467 111 Q477 106 488 96',
-   trail:'M488 96 Q472 125 493 134 C531 151 517 178 559 186 Q602 195 622 151'},
+   trail:'M488 96 C476 111 474 132 488 142 S517 156 527 169 Q541 188 559 186 Q602 195 622 151'},
   {x:622,y:151, place:'р. Периптаветосе', region:'Гыдан', label:[-17,-19], name:'Погребённый лёд',
    art:'buried', book:'course', page:524, caption:'Криолитология',
    note:'В обнажении на реке Периптаветосе Юрий Баду увидел пласт льда и предположил, что это остаток погребённого айсберга.',
@@ -80,6 +80,7 @@ function atlasGround(){
     <filter id="ink-cut" color-interpolation-filters="sRGB" x="-2%" y="-2%" width="104%" height="104%">
       <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5 0 0 5 0"/>
     </filter>
+    <path id="gydan-bay" d="M490 107 C507 135 520 135 562 147"/>
     <path id="rail" d="M284 216 Q289 236 307 253 C316 264 289 278 307 292 S329 322 331 334 L334 350"/>
     <path id="road" d="M254 148 L265 162 270 176 280 190 284 211"/>
     <path id="anchor" d="M0 -6a1.5 1.5 0 1 1 0 3a1.5 1.5 0 0 1 0 -3M0 -3V6M-3 -1H3M-5 1Q-5 4 0 6Q5 4 5 1M-6 3l1 -2 1 2M4 3l1 -2 1 2"/>
@@ -113,7 +114,7 @@ function atlasGround(){
   <g class="chart-labels">
     <text class="water sea" transform="translate(265 97) rotate(-24)">Карское море</text>
     <text class="water" transform="translate(431 250) rotate(-88)">Обская губа</text>
-    <text class="water fine" transform="translate(529 124) rotate(27)">Гыданская губа</text>
+    <text class="water fine"><textPath href="#gydan-bay" startOffset="50%" textLength="65" lengthAdjust="spacingAndGlyphs">Гыданская губа</textPath></text>
     <text class="region" transform="translate(374 206) rotate(-16)">Ямал</text>
     <text class="region" transform="translate(588 219) rotate(-11)">Гыдан</text>
     <text x="369" y="39" class="fine">о. Белый</text>
