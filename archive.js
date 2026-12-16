@@ -40,40 +40,20 @@ const creditLink=(key,text)=>outside(dossier[key][1],(text||dossier[key][0])+' '
 const copper=t=>`<div class="copper">${t}</div>`;
 const motto='В поисках следов морских трансгрессий';
 const focusText='Строение и льдистость толщ вечномёрзлых пород над газоносными залежами севера Западной Сибири.';
+let stopAtlas;
 function frontispiece(){
-  const ornament='<svg viewBox="0 0 260 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M0 10h111m38 0h111M127 10l-5-3-5 3 5 3zm6 0 5-3 5 3-5 3zm-3-2-3-4 3-3 3 3zm0 4-3 4 3 3 3-3z"/></svg>';
-  main.innerHTML=`<section class="diary" aria-label="Собрание трудов Юрия Борисовича Баду">
-    <div class="leaves">
-      <div class="engraving" role="img" aria-label="Геологи с молотком и лопатой изучают обнажение многолетнемёрзлых пород на берегу"></div>
-      <div class="front">
-        <div class="author">
-          <a class="etched" href="#bio" aria-label="Биография Юрия Борисовича Баду">${portrait}</a>
-          <div><p class="discipline">Мерзлотовед, криолитолог.</p>
-            <h1>Юрий<br>Борисович<br>Баду</h1>
-          </div>
-        </div>
+  main.innerHTML=`<section class="shore home-hero" aria-label="Юрий Борисович Баду">
+    <div class="wrap banner">
+      <a href="#bio" class="portrait" aria-label="Биография Юрия Борисовича Баду">${portrait}</a>
+      <div class="lead">
+        ${copper('Мерзлотовед, криолитолог.')}
+        <h1>Юрий Борисович<br>Баду</h1>
         <p class="motto">${motto}</p>
-        ${ornament}
         <p class="topic">${focusText}</p>
-        <a class="bio-link" href="#bio">Биография ${icon('arrow')}</a>
-      </div>
-      <div class="bookmark" aria-hidden="true"></div>
-      <div class="islands">
-        <a class="papers" href="#works">
-          <span class="vignette" aria-hidden="true"></span>
-          <span><b>Научные труды ${icon('open')}</b><small>Книги, статьи и доклады</small></span>
-        </a>
-        <a class="snapshot" href="#photos/field?n=4">
-          <span class="print"><img alt="Обнажение льда на Гыдане. Фото Ю. Б. Баду" src="assets/field/badu-7-17.jpeg"><i></i><i></i><i></i><i></i></span>
-          <span><b>Фотографии ${icon('open')}</b><small>Полевые наблюдения</small></span>
-        </a>
-        <a class="footage" href="#video">
-          <span class="vignette" aria-hidden="true"></span>
-          <span><b>Видео ${icon('open')}</b><small>Лекции и семинары</small></span>
-        </a>
       </div>
     </div>
-  </section>`;
+  </section>`+atlasMarkup();
+  stopAtlas=startAtlas(main.querySelector('.atlas'));
 }
 function hero(){
   return `<div class="shore bio-hero"><div class="wrap banner">
@@ -356,6 +336,8 @@ function video(){
 }
 const pages={home:'Собрание трудов',bio:'Биография',works:'Научные труды',photos:'Фотографии',video:'Видео',about:'О собрании'};
 function route(){
+  stopAtlas?.();
+  stopAtlas=null;
   closeMenu();
   const [path,query]=location.hash.slice(1).split('?');
   const [key,sub]=path.split('/');
