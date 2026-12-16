@@ -13,16 +13,30 @@
 .home-hero .topic {margin-top:.6em; max-width:min(33.8vw,33em); font:400 clamp(.95rem,1.15vw,1.23rem)/1.39 var(--sans); text-wrap:pretty}
 
 .atlas {
-  display:grid; grid-template-columns:31% 1fr; grid-template-rows:auto auto;
-  align-content:center; min-height:48vw; position:relative; isolation:isolate;
+  display:grid; grid-template-columns:22% 56% 22%; grid-template-rows:auto auto;
+  align-content:center; min-height:42.8vw; position:relative; isolation:isolate;
   border-block:1px solid var(--ink); background:#fbf8ef;
   padding:2.2vw 0 1.9vw;
 }
 .atlas-window {position:absolute; inset:0; z-index:-1; overflow:hidden}
 .chart {display:block; width:100%; height:100%; color:var(--ink)}
-.atlas-window::after {
-  content:""; position:absolute; pointer-events:none; inset:0;
-  background:linear-gradient(90deg,#fbf9f4 0%,#fbf9f4 25%,#fbf9f4ed 29%,#fbf9f400 37.5%);
+@media (min-width:941px){
+  /* Края гравюры растворяются под текстом. Подписи и точки остаются поверх неё. */
+  .atlas:not(.expanded) .atlas-window::before {
+    content:""; position:absolute; inset:0; opacity:.12; pointer-events:none;
+    background:url(assets/atlas-oblique.webp) center / 100% 100% no-repeat;
+  }
+  .atlas:not(.expanded) .chart {position:relative; width:56%; margin-left:22%; overflow:visible}
+  .atlas:not(.expanded) .terrain {
+    mask-image:linear-gradient(to right,transparent,#000 16%,#000 89%,transparent);
+  }
+  .atlas:not(.expanded) .atlas-intro {grid-area:1/1; align-self:end; margin-left:3vw}
+  .atlas:not(.expanded) .atlas-reader {grid-area:1/3/3/4; align-self:center; margin-right:2.6vw}
+  .atlas:not(.expanded) .enlarge {grid-area:2/1; place-self:start; margin:1.6em 0 0 3vw}
+  .atlas:not(.expanded) .transport {gap:.5em}
+  .atlas:not(.expanded) .plates {margin:0 0 .55vw}
+  .atlas:not(.expanded) .observation h3 {font-size:clamp(1.16rem,1.57vw,2.3rem)}
+  .atlas:not(.expanded) .description-ice {min-height:5.8em}
 }
 .etchings {filter:url(#ink-cut) drop-shadow(0 .5px .8px #fffcf2)}
 .chart-labels .lng {font-size:8.9px; font-weight:710; stroke-width:2.4}
@@ -60,10 +74,9 @@
 @keyframes rolling {to{transform:rotate(360deg)}}
 @keyframes signal {0%{transform:scale(.53);opacity:.65} 88%,100%{transform:scale(1.85);opacity:0}}
 
-.atlas-intro,.atlas-reader {grid-column:1; margin-left:4vw; color:var(--ink)}
-.atlas-intro .copper {font-size:clamp(.75rem,.91vw,1.1rem); margin-bottom:.9em}
-.atlas-intro h2 {font-size:clamp(1.76rem,2.55vw,3.65rem); line-height:1.12}
-.atlas-intro p {font-size:clamp(1rem,1.19vw,1.58rem); margin-top:.84em; line-height:1.46}
+.atlas-intro h2 {font-size:clamp(1.68rem,2.55vw,3.65rem); line-height:1.12; hyphens:none}
+.atlas-intro h2::after {content:""; display:block; width:1.4em; margin-top:.6em; border-bottom:2px solid var(--accent)}
+.atlas-intro p {font-size:clamp(1rem,1.15vw,1.58rem); margin-top:.84em; line-height:1.46}
 .plates {display:grid; margin:1vw 0 .1vw; mix-blend-mode:multiply; aspect-ratio:2.13}
 .plates img {grid-area:1/1; width:100%; height:100%; min-height:0; object-fit:contain; opacity:0; transition:opacity .48s}
 .plates img.on {opacity:1}
@@ -86,13 +99,12 @@
 .book-source {font:500 .955em/1.5 var(--sans); display:inline-block; margin-top:.45em; color:#164774}
 .book-source .icon:first-child {margin-right:.26em; width:1.3em; height:1.3em; vertical-align:-.29em}
 .book-source .icon:last-child {width:1em; margin-left:.05em}
-.enlarge {position:absolute; right:1.3%; bottom:1.4%; font:500 clamp(.78rem,1vw,1.1rem)/1 var(--sans); display:flex; align-items:center; gap:.4em; padding:.65em; background:#fffcf2e8; border:1px solid #405778}
+.enlarge {font:500 clamp(.9rem,1.05vw,1.1rem)/1 var(--sans); display:flex; align-items:center; gap:.4em; padding:.65em; background:#fffcf2e8; border:1px solid #405778}
 .enlarge[aria-expanded="true"] .plus {display:none}
 .atlas.expanded {grid-template-columns:1fr; display:flex; flex-direction:column; padding:0}
 .expanded .atlas-intro {margin:1.6rem auto; width:90%; max-width:60rem}
 .expanded .atlas-window {position:relative; overflow:auto; aspect-ratio:auto; z-index:auto}
-.expanded .atlas-window::after {display:none}
-.expanded .chart {width:100%; min-width:860px; height:auto; aspect-ratio:458/350}
+.expanded .chart {width:100%; min-width:calc(860px / var(--site-scale,1)); height:auto; aspect-ratio:458/350}
 .expanded .enlarge {position:static; align-self:center; margin-top:.75em}
 .expanded .atlas-reader {width:90%; max-width:64rem; margin:0 auto 1.5rem}
 @media (min-width:941px){
@@ -117,11 +129,21 @@
   .home-hero .banner {padding-left:19%}
   .home-hero::before {width:51%; mask-image:linear-gradient(to right,transparent,#000 52%)}
   .home-hero .topic {max-width:38vw}
-  .atlas {grid-template-columns:31.8% 1fr; padding:1.6rem 0}
-  .atlas-intro,.atlas-reader {margin-left:3vw}
+  .atlas {padding:1.6rem 0}
   .chart-labels .fine {font-size:7.6px}
   .chart-labels,.site-mark text {font-size:9px}
   .atlas-key ul {column-gap:1.4em}
+}
+@media (min-width:941px) and (max-width:1199px){
+  .atlas:not(.expanded) .atlas-intro {margin-left:2vw}
+  .atlas:not(.expanded) .enlarge {margin-left:2vw}
+  .atlas:not(.expanded) .atlas-reader {margin-right:1.5vw}
+  .atlas:not(.expanded) .transport {gap:.3em}
+  .atlas:not(.expanded) .description-ice {min-height:7.25em}
+  .atlas:not(.expanded) .book-source .icon:last-child {display:none}
+  .atlas:not(.expanded) .book-source {min-height:3em}
+  .atlas:not(.expanded) .observation {font-size:.91rem}
+  .atlas:not(.expanded) .observation h3 {font-size:1.12rem}
 }
 @media (max-width:940px){
   .home-hero .banner {padding:1.45rem 0 1.25rem 19%; min-height:238px}
@@ -131,7 +153,6 @@
   .atlas {display:grid; grid-template-columns:1fr; padding:0; background:var(--paper)}
   .atlas-intro,.atlas-reader {margin:0; padding:1.8rem 5%}
   .atlas-window {position:relative; grid-row:2; aspect-ratio:1.36; z-index:auto; border-block:1px solid var(--line)}
-  .atlas-window::after {display:none}
   .enlarge {position:static; justify-self:center; margin-top:.4rem; min-height:40px}
   .atlas-intro {padding-bottom:1.4rem}
   .atlas-reader {display:grid; grid-template-columns:46% 1fr; column-gap:5%; align-content:center}
@@ -143,7 +164,7 @@
 }
 @media (max-width:700px){
   .home-hero .banner {padding:0}
-  .home-hero .portrait {height:auto; width:39%; bottom:auto; top:2vw; left:-5.2%}
+  .home-hero .portrait {height:auto; width:35%; bottom:auto; top:2vw; left:-5.2%}
   .home-hero .portrait img {height:auto}
   .home-hero .lead {display:grid; grid-template-columns:36% 1fr; grid-template-rows:auto auto auto auto; padding:7vw 0 30vw}
   .home-hero .lead h1 {grid-column:2; font-size:clamp(1.65rem,7.7vw,3.2rem); min-height:29vw; max-width:6em}
@@ -157,7 +178,7 @@
   .atlas:not(.expanded) .enlarge {position:static; justify-self:center; margin-top:.45rem; background:transparent; border:none; min-height:40px; text-decoration:underline; text-underline-offset:.2em; font-size:.94rem}
   .expanded .atlas-reader,.expanded .atlas-intro {width:100%; margin-block:0}
   .atlas:not(.expanded) .chart-labels :is(.fine,.deposit,.sea,.port-label),.atlas:not(.expanded) .port-sign {display:none}
-  .atlas:not(.expanded) .chart-labels .lng {font-size:11px; stroke-width:3px}
+  .atlas:not(.expanded) .chart-labels :is(.terminus,.lng) {font-size:11px; stroke-width:3px}
   .atlas:not(.expanded) .chart-labels,.atlas:not(.expanded) .site-mark text {font-size:12px; stroke-width:3.4}
   .chart-labels .region {font-size:16px}
   .atlas:not(.expanded) .chart-labels .water {font-size:13px}
@@ -166,7 +187,7 @@
   .atlas:not(.expanded) .site-mark circle:last-child {r:23px}
   .atlas-reader {display:block; padding-block:1rem 1.65rem}
   .atlas-intro,.atlas-reader {width:100%; max-width:510px; margin:auto}
-  .atlas-intro .copper {margin-bottom:.62em}
+  .atlas-intro h2 {font-size:clamp(1.42rem,6.5vw,1.9rem)}
   .atlas-intro p {margin-top:.65em; line-height:1.38}
   .plates {width:87%; margin:auto}
   .transport {margin-top:.1rem}

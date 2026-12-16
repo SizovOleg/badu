@@ -1,0 +1,3 @@
+/* Масштабируем содержимое, сохраняя размеры окна и области прокрутки PDF. */
+:root {--site-scale:.9}
+body > :is(header,nav,aside,footer,.skip,#content), #message {zoom:var(--site-scale)}

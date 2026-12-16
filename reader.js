@@ -98,8 +98,15 @@ async function openOnline(url){
     if(!location.href.endsWith(address))history.replaceState(null,'',address);
     $('#message a').href=url+'#page='+n;
   }
+  const initialFactor=Number(getComputedStyle(document.documentElement).getPropertyValue('--site-scale'))||1;
+  let automatic=true;
   function fitPage(){
     viewer.currentScaleValue=container.clientWidth<820?'page-width':'auto';
+    viewer.currentScale=viewer.currentScale*initialFactor;
+  }
+  function changeScale(factor){
+    automatic=false;
+    viewer.currentScale=Math.max(.3,Math.min(4,viewer.currentScale*factor));
   }
   eventBus.on('pagesinit',()=>{
     $('nav').hidden=false;
@@ -121,11 +128,15 @@ async function openOnline(url){
   number.onblur=()=>{number.value=viewer.currentPageNumber;};
   $('#prev').onclick=()=>jump(viewer.currentPageNumber-1);
   $('#next').onclick=()=>jump(viewer.currentPageNumber+1);
-  $('#out').onclick=()=>viewer.currentScale=Math.max(.3,viewer.currentScale/1.2);
-  $('#in').onclick=()=>viewer.currentScale=Math.min(4,viewer.currentScale*1.2);
-  $('#fit').onclick=()=>viewer.currentScaleValue='page-width';
+  $('#out').onclick=()=>changeScale(1/1.2);
+  $('#in').onclick=()=>changeScale(1.2);
+  $('#fit').onclick=()=>{
+    automatic=false;
+    viewer.currentScaleValue='page-width';
+  };
   window.addEventListener('resize',()=>{
-    if(['page-width','auto'].includes(viewer.currentScaleValue))fitPage();
+    if(automatic)fitPage();
+    else if(viewer.currentScaleValue==='page-width')viewer.currentScaleValue='page-width';
     viewer.update();
   });
   function find(backwards){
