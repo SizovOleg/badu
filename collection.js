@@ -1,3 +1,9 @@
+const local = false;
+const pdfPath = key => (local?'../library/':'books/')+key+'.pdf';
+const readerPath = (key,page=1) => 'reader.html?book='+key+'&page='+page;
+const downloadName = book => book.title+' ('+book.year+').pdf';
+const fileSizes = {course:7754689,gas:18367013,bovanenkovo:81386305,harasavey:60612969,gydan:37368422,zones:13638364,dynamics:39275477,ice:40565327};
+const fileSize = book => (fileSizes[book.key]/1000000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' МБ';
 // Для коллективных изданий отдельно указываем роль Ю. Б. Баду.
 const books = [
   {
@@ -68,7 +74,7 @@ const books = [
     source:'Москва, Издательство МГУ, 1975.', note:'Ранняя совместная работа Ю. Б. Баду с В. Т. Трофимовым, В. Г. Кудряшовым и Н. Г. Фирсовым об инженерно-геологических условиях Ямала.'
   }
 ].map(book => {
-  const copy = ['course','gas','bovanenkovo','harasavey','gydan','zones','dynamics','ice'].includes(book.key);
+  const copy = Object.hasOwn(fileSizes,book.key);
   return {type:'Книга', ...records.find(item=>item.id===book.id), pdf:copy, cover:copy?'books/'+book.key+'.jpg':null, ...book};
 });
 const works = [...books, ...records.filter(r=>r.type!=='Книга')];

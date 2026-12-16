@@ -8,6 +8,7 @@ const displayBooks = [...featureKeys.map(bookByKey), ...books.filter(b=>!feature
 const esc = str => String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const outside = (url,text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const glyphs = {
+  download:'M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4',
   arrow:'M4 12h16m-6-6 6 6-6 6', back:'M20 12H4m6-6-6 6 6 6',
   search:'M17 17l5 5M19 10.8a8.2 8.2 0 1 1-16.4 0 8.2 8.2 0 1 1 16.4 0',
   book:'M12 6Q7 2 1 4v15q6-2 11 2 5-4 11-2V4q-6-2-11 2v15',
@@ -20,7 +21,7 @@ function icon(key){
 }
 const portrait = '<img src="assets/portrait.webp" alt="Гравюра по фотографии Ю. Б. Баду">';
 
-const local = false;
+
 const countLabel = n => String(n).padStart(2,'0');
 const groups={books:['Книги','Книга'],articles:['Статьи','Статья'],talks:['Доклады','Доклад'],abstracts:['Тезисы','Тезисы'],courses:['Курсы','Курс']};
 const normalized=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]+/g,' ').trim();
@@ -66,7 +67,7 @@ function lineItem(r){
     <span class="year">${r.year}</span>
     <div><h2 lang="${/^[A-Za-z]/.test(r.title)?'en':'ru'}">${esc(r.title)}</h2>
     <p>${esc(person(r.authors))} <span>·</span> ${esc(source||label)}</p></div>
-    <span class="action-label">${r.textUrl||local&&r.pdf?'PDF':r.html?'Текст':''}${icon('arrow')}</span></a>`;
+    <span class="action-label">${r.textUrl||r.pdf?'PDF':r.html?'Текст':''}${icon('arrow')}</span></a>`;
 }
 const workOrder=(a,b)=>b.year-a.year||Number(/^[A-Za-z]/.test(a.title))-Number(/^[A-Za-z]/.test(b.title));
 let previous=null;
@@ -151,22 +152,25 @@ function copyText(btn,value) {
   else fallback();
 }
 function detail(work,args){
-  const pdf=work.pdf&&local?'../library/'+work.key+'.pdf':'';
+  const pdf=work.pdf?pdfPath(work.key):'';
   const talk=films.find(f=>f.record===work.id);
   const href=pdf||work.textUrl||work.html||work.reader||(talk?watch(talk):'');
   const link=local?work.doi||work.publisher||work.url:location.href.split('?')[0];
-  const back=previous?.hash||(work.key?'#home':'#works');
+  const back=previous?.hash||(work.key?'#works':'#works?type=articles');
   const authors=person(work.authors);
   const type=work.key==='course'?'Учебное пособие':work.type;
   const source=work.source.replace(/^в журнале |^в сборнике /i,'');
   const cite=[authors, [work.title,work.subtitle].filter(Boolean).join('. ')+'.',work.key?source:work.year+'. '+source].filter(Boolean).join(' ');
   const actions=[
-    href?outside(href,talk?icon('play')+' Смотреть на YouTube':icon('book')+(work.html?' Читать статью':!pdf&&work.reader?' Открыть в BookOnLime':' Читать PDF')):'',
+    pdf?`<a href="${readerPath(work.key)}">${icon('book')} Читать на сайте</a>
+      <a class="download" href="${pdf}" download="${esc(downloadName(work))}">${icon('download')} Скачать PDF <small>${fileSize(work)}</small></a>`:
+      href?outside(href,talk?icon('play')+' Смотреть на YouTube':icon('book')+(work.html?' Читать статью':' Читать PDF')):'',
     link?`<button class="link-copy">${icon('link')} ${local?'Ссылка на источник':'Скопировать ссылку'}</button>`:'',
   ].join('');
   const tabs={};
   const details=pdf&&work.key==='zones'?'<p class="warning">Скан неполный. Пропущено 18 печатных страниц (55-56, 65-66, 159-162, 165-166, 169-170 и 201-206).</p>':'';
   const sources=[
+    work.reader&&outside(work.reader,'BookOnLime '+icon('open')),
     work.publisher&&outside(work.publisher,'Издательство МГУ '+icon('open')),
     work.url&&outside(work.url,'ИСТИНА МГУ '+icon('open')),
     work.translation&&outside(work.translation,'Перевод в PDF '+icon('open')),
@@ -175,14 +179,14 @@ function detail(work,args){
   if(work.note)tabs.about=['О книге',`<p>${esc(work.note)}</p><p class="credit">Редакционная аннотация</p>
     ${work.key==='course'?'<p><a href="#photos/field">Полевые снимки из книги '+icon('arrow')+'</a></p>':''}`];
   if(work.sections) tabs.contents=['Содержание',`<p class="credit">Избранные разделы.${pdf?' Нумерация по файлу PDF.':''}</p>
-    ${work.sections.map(([n,t])=>pdf?outside(pdf+'#page='+n,`<span class="chapter">${esc(t)}<b>${n}</b></span>`):`<span class="chapter">${esc(t)}</span>`).join('')}`];
+    ${work.sections.map(([n,t])=>`<a href="${esc(readerPath(work.key,n))}"><span class="chapter">${esc(t)}<b>${n}</b></span></a>`).join('')}`];
   tabs.cite=[work.key||work.type==='Статья'||work.type==='Тезисы'?'Как цитировать':'Описание',
     `<p>${esc(cite)}${work.doi?' '+esc(work.doi):''}</p><button class="copy-cite">${icon('copy')} Скопировать описание</button>`];
   const chosen=Object.hasOwn(tabs,args.get('part'))?args.get('part'):Object.keys(tabs)[0];
   main.innerHTML=`<section class="work-page">
     <div class="wrap"><a class="back" href="${esc(back)}">${icon('back')} ${previous?'Назад к трудам':work.key?'К книгам':'К трудам'}</a>
     <article class="detail ${work.key?'':'plain'}">
-    ${work.key?`<aside>${pdf?outside(pdf,binding(work)):binding(work)}</aside>`:''}
+    ${work.key?`<aside>${pdf?'<a href="'+readerPath(work.key)+'">'+binding(work)+'</a>':binding(work)}</aside>`:''}
     <div class="data">${copper(type+' <span>·</span> '+work.year)}
       <h1 class="${work.title.length>28?'long':''}">${esc(work.title)}</h1>
       ${work.subtitle&&work.key!=='course'?'<p class="subtitle">'+esc(work.subtitle)+'</p>':''}
@@ -191,7 +195,7 @@ function detail(work,args){
       ${work.role&& !['Автор монографии','Автор учебного пособия'].includes(work.role)?'<p class="role">Ю. Б. Баду · '+esc(work.role.toLowerCase())+'</p>':''}
       ${details}${work.issue?'<p class="warning">В ИСТИНЕ указан № 1. Статья есть в '+outside(work.issue,'оглавлении № 2')+'. Номер выпуска требует сверки.</p>':''}
       ${talk?.chapters?'<p class="credit">В описании видеозаписи указана другая дата семинара, 12 ноября 2020 года.</p>':''}
-      ${!local&&work.reader?'<p class="credit">Доступен фрагмент. Полный текст можно открыть при наличии доступа через библиотеку.</p>':''}
+      ${work.key&&!pdf?'<p class="credit">Электронной копии в собрании пока нет.</p>':''}
       <div class="actions">${actions}</div>
       <div class="tabs" role="group" aria-label="Информация о работе">${Object.entries(tabs).map(([part,[t]])=>`<button data-part="${part}">${t}</button>`).join('')}</div>
       <div class="panel"></div>
@@ -235,7 +239,7 @@ function about(){
   main.innerHTML=`<section class="about wrap"><div class="about-intro"><div>${copper('')}<h1>О собрании</h1><p>Цифровой архив научных трудов, лекций и фотографий Юрия Борисовича Баду.</p></div><img src="assets/notebook.webp" alt=""></div>
     <div class="info"><article><h2>Как пользоваться</h2>
     <p>Введите в <a href="#works">каталоге</a> часть названия, фамилию соавтора или год. Откройте карточку работы, чтобы найти текст и скопировать библиографическое описание.</p>
-    <p>${local?'В книге можно перейти к выбранной главе. Например, к разделу о криолитологических зонах в':'Для ряда книг можно посмотреть содержание, например, список разделов в'} <a href="#work/1054663?part=contents">«Криолитологии»</a>.</p>
+    <p>Восемь книг можно читать на сайте и скачивать в PDF. Выберите главу в оглавлении или введите номер страницы файла. Например, откройте <a href="${esc(readerPath('course',480))}">раздел о криолитологических зонах</a> в «Криолитологии».</p>
     <p>В фотоальбоме собраны <a href="#photos/field">полевые фотографии Юрия Баду</a>. На вкладке <a href="#photos/people">«Учёный и коллеги»</a> можно найти снимки из университетского архива.</p>
     </article><article><h2>Источники</h2>
     <ul class="source-list">${['profile','press','dept','graduates','faculty','alumni'].map(k=>'<li>'+creditLink(k)+'</li>').join('')}</ul>
@@ -252,7 +256,7 @@ const albums={
     ['exhibit-0.jpg','Книжная выставка в МГУ','Читальный зал географического факультета. Выставка к 80-летию кафедры криолитологии и гляциологии, ноябрь 2024 года.','Географический факультет МГУ','https://t.me/msugeograph/1899'],
     ['exhibit-1.jpg','Книги Юрия Баду','На выставке в МГУ представлены «Криолитология», «Криогенная толща газоносных структур Ямала» и «Криолитогенез».','Географический факультет МГУ','https://t.me/msugeograph/1899']],
   field:fieldPhotos.map(([no,p,title,caption])=>['field/badu-'+no.replace('.','-')+'.jpeg',title,caption,
-    '«Криолитология», фото '+no,local?'../library/course.pdf#page='+p:'#work/1054663?part=contents',no])
+    '«Криолитология», фото '+no,readerPath('course',p),no])
 };
 function gallery(album,args){
   const field=album==='field'||(!local&&album!=='people');
@@ -283,7 +287,7 @@ function gallery(album,args){
     const [file,title,caption,source,url,no]=list[pos];
     $('.frame').href=$('.frame img').src='assets/'+file;
     $('.frame img').alt=title+'. '+caption;
-    const photoLink=url.startsWith('#')?`<a href="${url}">${source}</a>`:outside(url,source+' '+icon('open'));
+    const photoLink=url.startsWith('reader.html')?`<a href="${url}">${source}</a>`:outside(url,source+' '+icon('open'));
     $('.description article').innerHTML=`<div class="counter">${countLabel(pos+1)} / ${countLabel(list.length)}</div>
       <h2>${title}</h2><p>${caption}</p>${field?'<p class="credit">Фото Ю. Б. Баду</p>':''}${photoLink}
       ${['7.16','7.17'].includes(no)?'<p>'+outside(watch(films[1],6765),'Обсуждение в семинаре, 1:52:45 '+icon('play'))+'</p>':''}`;

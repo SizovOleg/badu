@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Чтение книги | Юрий Борисович Баду</title>
+  <link rel="icon" href="assets/book.svg">
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="records.js"></script>
+  <script defer src="collection.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <header>
+    <a class="back" href="index.html#works">← <span>К книге</span></a>
+    <h1>Собрание трудов</h1>
+    <a id="download" hidden>Скачать PDF <small></small></a>
+  </header>
+  <aside id="notice" hidden>В скане отсутствуют печатные страницы 55-56, 65-66, 159-162, 165-166, 169-170 и 201-206.</aside>
+  <nav aria-label="Управление чтением" hidden>
+    <details id="chapters">
+      <summary>Содержание</summary>
+      <div class="contents"></div>
+    </details>
+    <div class="controls">
+      <button id="prev" aria-label="Предыдущая страница" title="Предыдущая страница">‹</button>
+      <form id="jump">
+        <input aria-label="Страница PDF" id="number" type="number" required min="1" inputmode="numeric">
+        <span id="pages"></span>
+      </form>
+      <button id="next" aria-label="Следующая страница" title="Следующая страница">›</button>
+    </div>
+    <div class="controls">
+      <button aria-label="Уменьшить" id="out">−</button>
+      <button aria-label="По ширине страницы" title="По ширине страницы" id="fit">100%</button>
+      <button aria-label="Увеличить" id="in">+</button>
+    </div>
+    <details id="search">
+      <summary aria-label="Найти в книге" title="Найти в книге"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>Найти</span></summary>
+      <form>
+        <input type="search" placeholder="Слово или фраза" aria-label="Найти в книге" required>
+        <button type="button" id="earlier" aria-label="Предыдущее совпадение">↑</button>
+        <button aria-label="Следующее совпадение">↓</button>
+        <output></output>
+      </form>
+    </details>
+  </nav>
+  <main>
+    <div id="scroll" tabindex="0" aria-label="Страницы книги"><div id="viewer" class="pdfViewer"></div></div>
+    <div id="message" role="status">
+      <p>Открываем книгу…</p><a hidden target="_blank" rel="noopener">Открыть PDF отдельно ↗</a>
+    </div>
+  </main>
+</body>
+</html>

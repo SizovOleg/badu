@@ -150,6 +150,10 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 .actions {margin:1.55em 0 1.1em; font-size:.93em; gap:1em 2em}
 .actions .button {font-size:1.17em; padding:.69em 1.5em}
 .actions .button .icon {width:1.36em; height:1.36em}
+.download {display:inline-flex; gap:.54em; align-items:center; min-height:44px; font:500 1em var(--serif); text-decoration:none}
+.download:hover {text-decoration:underline}
+.download small {color:var(--muted); font:400 .86em var(--sans)}
+.download .icon {width:1.25em; height:1.25em}
 .link-copy,.copy-cite {font:500 1em var(--serif); display:flex; align-items:center; gap:.6em; min-height:44px; text-align:left}
 .link-copy:hover,.copy-cite:hover {text-decoration:underline; text-underline-offset:.2em}
 textarea {width:100%; min-height:6em}
