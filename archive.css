@@ -74,8 +74,8 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 .copper span {font-size:1.1em}
 .lead h1 {font-size:clamp(2.45rem,3.95vw,3.95rem); line-height:1.1; hyphens:none; overflow-wrap:normal}
 .lead p,.strip p {margin-top:1.1em; letter-spacing:-.016em; font-size:clamp(1rem,1.32vw,1.33rem); line-height:1.42; max-width:29em}
-.strip .wrap {min-height:clamp(172px,14.1vw,222px); padding-block:1.65rem 2rem}
-.strip::before {width:min(62%,1010px); background-size:100% auto; background-position:center 65%; mask-image:linear-gradient(to right,transparent 1%,#000 35%)}
+.strip .wrap {min-height:clamp(198px,17.9vw,282px); padding-block:1.65rem 2rem}
+.strip::before {width:clamp(490px,47vw,735px); background-size:cover; background-position:right 10%; mask-image:linear-gradient(to right,transparent 1%,#000 35%)}
 .strip .copper:empty,.about .copper {min-height:3px; margin-bottom:1.5em}
 
 /* Поиск, вкладки и каталог */
@@ -96,7 +96,7 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 :is(.filters,.tabs) :is([aria-pressed=true],[aria-current],:hover)::after {content:""; background:currentColor; position:absolute; bottom:-1px; left:0; right:0; height:3px}
 :is(.filters,.tabs) :is([aria-pressed=true],[aria-current]) {font-weight:640}
 .switch {gap:.15em; align-items:center}
-.switch button,.arrows button {display:grid; place-items:center; height:44px; width:44px; color:var(--muted)}
+.switch button {display:grid; place-items:center; height:44px; width:44px; color:var(--muted)}
 .switch button[aria-pressed=true] {color:var(--ink)}
 .switch button[aria-pressed=true] svg {stroke-width:2.2}
 .switch button:hover {color:var(--blue); background:#e6edf2}
@@ -131,7 +131,7 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 .empty {padding:3em 0; text-align:center}
 .empty button {margin-top:1em}
 /* Карточка публикации */
-.work-page {position:relative; padding-top:1.35em}
+.work-page {position:relative; padding-top:clamp(1.55em,2.5vw,2.3em)}
 .work-page::after {position:relative; display:block; margin:-2em 0 0 auto; height:clamp(130px,15vw,260px); width:min(77%,1230px); background-size:100% auto; background-position:100% 61%; mask-image:linear-gradient(to bottom,transparent,#000 45%),linear-gradient(to right,transparent,#000 38%); mask-composite:intersect}
 .work-page:has(.plain)::after {margin-top:2em}
 .back,.next {font:500 var(--nav) var(--serif); display:inline-flex; align-items:center; gap:.54em}
@@ -165,8 +165,8 @@ a:hover .chapter {text-decoration:underline}
 .references {gap:1em 1.6em; font-size:.86em; color:var(--muted)}
 
 /* Хронология */
-.bio-hero .banner {min-height:clamp(295px,28vw,445px); padding:2em 0 1.8em 28.5%}
-.bio-hero .portrait {width:34%; top:1.2em; bottom:auto; left:-3.8%}
+.bio-hero .banner {min-height:clamp(295px,28vw,445px); padding:2.6em 0 1.8em 28.5%}
+.bio-hero .portrait {width:34%; top:1.65em; bottom:auto; left:-3.8%}
 .bio-hero::before {width:min(46%,820px); background-position:86% center; background-size:cover; mask-image:linear-gradient(to right,transparent 8%,#000 63%),linear-gradient(to top,transparent,#000 28%); mask-composite:intersect}
 .bio-hero .lead p {max-width:31em}
 .bio-body {display:grid; grid-template-columns:32% minmax(0,1fr); gap:5%; padding-top:1em; align-items:start}
@@ -185,29 +185,7 @@ a:hover .chapter {text-decoration:underline}
 .timeline a:hover {color:var(--blue)}
 
 /* Фотографии и записи */
-.photo-links {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr)); column-gap:5%}
-.photo-links article {padding:1.75em 0; border-bottom:1px solid var(--line)}
-.photo-links article p {margin:.85em 0}
-.photo-links a {font-size:.9em}
-.spread,.film {display:grid; gap:4%; align-items:start; grid-template-columns:minmax(0,57fr) minmax(0,39fr); padding-top:1.55em}
-.frame {display:flex; align-items:center; justify-content:center; aspect-ratio:4/3; background:#ebe8e2; cursor:zoom-in; width:100%}
-.frame img {object-fit:contain; width:100%; height:100%; min-height:0; max-height:100%; aspect-ratio:4/3}
-.description {padding-top:.45em}
-.description h2 {margin:.36em 0 .47em; font-size:clamp(1.7rem,2.5vw,2.5rem)}
-.counter {font:500 1.02em var(--serif); color:var(--muted); font-variant-numeric:lining-nums tabular-nums}
-.description p {margin:0 0 .85em}
-.description a {font-size:.92em}
-.description p:last-child {margin-top:.45em}
-.arrows,.thumbs {display:flex; gap:.85em}
-.arrows {margin:1.75em 0 1.1em}
-.arrows button {color:var(--ink); border:1px solid var(--ink); border-radius:3px}
-.arrows button:hover {background:var(--ink); color:white}
-.thumbs {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.65em}
-.thumbs button {aspect-ratio:1; position:relative}
-.thumbs img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
-.thumbs button[aria-pressed=true] {outline:2px solid var(--ink); outline-offset:3px}
-.thumbs button:focus-visible {outline:3px solid var(--accent); outline-offset:2px}
-.film {grid-template-columns:minmax(0,42fr) minmax(0,54fr); padding:1.5em 0}
+.film {display:grid; gap:4%; align-items:start; grid-template-columns:minmax(0,42fr) minmax(0,54fr); padding:1.5em 0}
 .film+.film {border-top:1px solid var(--line)}
 .film .copper {text-transform:none; letter-spacing:0; font:400 .93em var(--sans); margin:.32em 0 .6em}
 .film .copper::before {width:2.5em}
@@ -225,7 +203,7 @@ a:hover .chapter {text-decoration:underline}
 summary {text-decoration:underline; text-underline-offset:.22em; text-decoration-thickness:1px}
 
 /* О собрании */
-.about-intro {position:relative; display:flex; align-items:center; isolation:isolate; min-height:clamp(290px,27vw,450px); background:var(--paper)}
+.about-intro {margin-top:1rem; position:relative; display:flex; align-items:center; isolation:isolate; min-height:clamp(290px,27vw,450px); background:var(--paper)}
 .about-intro>div {width:42%}
 .about-intro p {margin-top:1.2em; font-size:1.17em; line-height:1.4; max-width:23em}
 .about-intro img {position:absolute; right:-3%; width:66%; z-index:-1; mix-blend-mode:multiply; mask-image:linear-gradient(to right,transparent,#000 16% 91%,transparent),linear-gradient(to top,transparent,#000 12% 89%,transparent); mask-composite:intersect}
@@ -244,7 +222,6 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .shelf {padding-inline:2%; column-gap:4%}
   .record {padding-inline:1%}
   .bio-body aside {padding-right:3%}
-  .description {padding-top:0}
   .about-intro>div {width:45%}
 }
 @media (max-width:900px) {
@@ -256,8 +233,8 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .lead p,.bio-hero .lead p {max-width:24em; font-size:.94rem}
   .bio-hero .banner {min-height:250px}
   .bio-hero::before {mask-image:linear-gradient(to right,transparent 20%,#000 84%)}
-  .strip .wrap {min-height:154px}
-  .strip::before {width:56%; background-size:cover}
+  .strip .wrap {min-height:174px}
+  .strip::before {width:54%; background-size:auto 116%}
   .bar {font-size:1rem}
   .tabs,.filters {gap:.28rem}
   .filters button,.tabs :is(a,button) {padding:.85em .42em}
@@ -271,7 +248,6 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .actions .button {padding:.6em 1em}
   .film {grid-template-columns:minmax(0,38%) minmax(0,1fr)}
   .film h2 {font-size:1.36rem}
-  .spread {grid-template-columns:minmax(0,52%) minmax(0,1fr)}
   .about-intro {min-height:238px}
   .about-intro p {font-size:1em}
   .bio-body {grid-template-columns:29% minmax(0,1fr)}
@@ -291,8 +267,8 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   nav a[aria-current],nav a:hover {box-shadow:none; font-weight:700; color:var(--blue)}
   .copper {font-size:.69rem; gap:.8em; letter-spacing:.09em}
   .copper::before {width:2.45em; height:2px}
-  .strip .wrap {min-height:134px}
-  .strip::before {background-position:75% center; width:53%; mask-image:linear-gradient(to right,transparent,#000 75%)}
+  .strip .wrap {min-height:150px}
+  .strip::before {background-position:88% 10%; width:53%; mask-image:linear-gradient(to right,transparent,#000 75%)}
   .lead p,.bio-hero .lead p {max-width:26em; font-size:.91rem}
   .bio-hero .banner {padding:1.8em 0 2em 25%; min-height:222px}
   .bio-hero .portrait {width:31%; left:-5.4%; bottom:0; top:auto}
@@ -316,10 +292,10 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .record h2 {font-size:1.25rem; text-wrap:pretty}
   .record p {font-size:.93rem}
   .action-label .icon {width:1.6em; height:1.6em}
-  .detail,.bio-body,.film,.spread,.info {display:flex; flex-direction:column; gap:1.35em}
+  .detail,.bio-body,.film,.info {display:flex; flex-direction:column; gap:1.35em}
   .detail {margin-top:1.6em}
   .detail aside {align-self:center; width:clamp(150px,39vw,235px)}
-  .detail .data,.frame,.preview,.description,.bio-body aside {width:100%}
+  .detail .data,.preview,.bio-body aside {width:100%}
   h1.long {font-size:1.75rem}
   .authors {font-size:1.08em}
   .actions {margin:1.2em 0 .7em; gap:.4em 1.5em}
@@ -328,10 +304,7 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .work-page::after {margin:1em 0 0 auto; width:100%; height:27vw}
   .bio-body {padding-top:1.4em}
   .bio-body aside {order:2; padding:0}
-  .bio-body h2,.info h2,.notes h2,.description h2 {font-size:1.6rem}
-  .arrows {margin:1.25em 0 1em}
-  .thumbs {max-width:470px}
-  .spread {padding-top:1.1em}
+  .bio-body h2,.info h2,.notes h2 {font-size:1.6rem}
   .film {gap:.95em}
   .watch {flex-direction:column}
   .film .copper {margin-top:0; font-size:.9em}
@@ -344,11 +317,11 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .foot {font-size:.88rem; flex-wrap:wrap}
 }
 @media (max-width:550px) {
-  .strip .wrap {padding:1.45em 0; min-height:124px}
-  .strip::before {width:50%; mask-image:linear-gradient(to right,transparent 1%,#000 94%); background-position:76% center}
+  .strip .wrap {padding:1.45em 0; min-height:138px}
+  .strip::before {width:50%; mask-image:linear-gradient(to right,transparent 1%,#000 85%); background-position:78% 10%}
   .strip h1 {font-size:clamp(1.86rem,7.6vw,2.52rem)}
   .bio-hero .banner {padding:0; min-height:0; display:block}
-  .bio-hero .portrait {width:39%; height:auto; bottom:auto; top:1.4vw; left:-4.8%}
+  .bio-hero .portrait {width:39%; height:auto; bottom:auto; top:3.4vw; left:-4.8%}
   .bio-hero::before {inset:auto 0 0 auto; height:54%; width:69%; mask-image:linear-gradient(to right,transparent,#000 95%),linear-gradient(to bottom,transparent,#000 85%); mask-composite:intersect; background-position:center 66%}
   .lead {display:grid; grid-template-columns:36% minmax(0,1fr); grid-template-rows:auto 1fr auto; min-height:260px; padding:6vw 0 4vw}
   .lead .copper,.lead h1 {grid-column:2}

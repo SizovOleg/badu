@@ -1,0 +1,120 @@
+/* Фотографическое приложение и университетский архив. */
+.gallery .tabs {align-items:center}
+.photo-index {
+  margin-left:auto; color:var(--ink); background:transparent; font:400 .89em var(--sans);
+  border:0; border-bottom:1px solid var(--line); max-width:34%; padding:.35em .1em; cursor:pointer;
+}
+.photo-index option,.photo-index optgroup {background:var(--paper); color:var(--ink)}
+.spread {display:grid; column-gap:4%; grid-template-columns:minmax(0,57fr) minmax(0,39fr); align-items:start; padding-top:1.6em}
+.viewer {min-width:0}
+.frame {
+  display:block; position:relative; width:100%; aspect-ratio:4/3; background:#ebe8e2;
+  cursor:zoom-in; touch-action:pan-y pinch-zoom; user-select:none; scroll-margin-top:1em;
+}
+.frame img {position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none}
+.light-photos :is(.frame,.thumbs) img {filter:url("#photo-light")}
+.photo-tools {display:flex; align-items:center; gap:.72em}
+.photo-light {display:grid; place-items:center; color:var(--muted); width:44px; height:44px}
+.photo-light .icon {width:1.44em; height:1.44em}
+.photo-light[aria-pressed=true] {color:var(--accent)}
+.photo-light[aria-pressed=true] circle {fill:currentColor}
+.zoom-icon {
+  position:absolute; bottom:.75em; right:.75em; background:var(--paper); padding:.55em;
+  border:1px solid var(--line); line-height:1; color:var(--ink);
+}
+.zoom-icon::before,.zoom-icon::after {content:""; position:absolute; top:44%; left:45%; transform:translate(-50%,-50%); width:.44em; height:1.4px; background:currentColor}
+.zoom-icon::after {height:.44em; width:1.4px}
+.frame:hover .zoom-icon {background:white; border-color:currentColor}
+.photo-bar,.arrows,.photo-modes,.lightbox-head {display:flex; align-items:center}
+.photo-bar,.lightbox-head {justify-content:space-between; gap:.75em}
+.photo-bar {margin-top:1em; flex-wrap:wrap}
+.counter {font:500 1.02em var(--serif); width:3.3em; text-align:center; font-variant-numeric:lining-nums tabular-nums; white-space:nowrap}
+.arrows {gap:1.15em}
+.arrows button {display:grid; place-items:center; width:48px; height:48px; border:1px solid var(--ink); border-radius:3px}
+.arrows button:hover {background:var(--ink); color:white}
+.photo-modes {font-size:.95em; gap:.8em}
+.photo-modes button {color:var(--muted); min-height:44px; padding:.35em .13em; border-bottom:2px solid transparent}
+.photo-modes button[aria-pressed=true] {color:var(--ink); border-color:var(--accent)}
+.color-note,.photo-status {font-size:.86em; margin-top:.7em; color:var(--muted)}
+.description {padding-top:.35em}
+.description h2 {font-size:clamp(1.55rem,2.32vw,2.45rem); margin-bottom:.55em}
+.description .copper {margin-bottom:1.05em; color:var(--accent)}
+.description p {margin:.65em 0}
+.description a {font-size:.91em}
+.description .icon {margin-right:.22em}
+.thumbs {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.65em; margin-top:1.6em}
+.thumbs button {aspect-ratio:1.18; position:relative}
+.thumbs img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.thumbs button[aria-pressed=true] {outline:2px solid var(--ink); outline-offset:3px}
+.thumbs button:focus-visible,.thumbs button:hover {outline:2px solid var(--accent); outline-offset:2px}
+.all-photos {font-size:.87em; text-decoration:underline; text-underline-offset:.24em; min-height:44px; margin-top:.45em}
+.all-photos::after {content:"↓"; margin-left:.5em}
+.all-photos[aria-expanded=true]::after {content:"↑"}
+html:has(.lightbox[open]) {overflow:hidden}
+.lightbox {
+  width:min(94vw,1350px); max-width:none; max-height:96dvh; padding:1em 1.3em;
+  background:var(--paper); color:var(--ink); border:0;
+}
+.lightbox::backdrop {background:rgb(4 19 39 / 84%)}
+.lightbox-head {margin-bottom:.75em; font:500 1em var(--serif)}
+.close-photo {font:400 .95em var(--sans); white-space:nowrap; padding:.35em 0}
+.close-photo span {margin-left:.3em; font-size:1.5em; line-height:.85; vertical-align:-.07em}
+.lightbox .frame {cursor:zoom-out; height:calc(93dvh - 12em); min-height:38dvh; aspect-ratio:auto; background:#122033}
+.lightbox .zoom-icon {display:none}
+.lightbox:has(.photo-modes) .color-note[hidden] {display:block; visibility:hidden}
+@media (min-width:761px) {
+  .spread {grid-template-rows:auto auto auto 1fr}
+  .photo-slot:has(.viewer),.photo-slot .viewer {display:contents}
+  .photo-slot,.photo-slot .frame {grid-area:1/1/5}
+  .photo-slot .photo-bar,.photo-slot .color-note,.photo-slot .photo-status,.description {grid-column:2}
+  .photo-slot .photo-bar {margin-top:0}
+  .description {padding-top:1.4em}
+}
+@media (max-width:950px) {
+  .spread {column-gap:3%; grid-template-columns:minmax(0,54fr) minmax(0,43fr)}
+  .arrows {gap:.68em}
+  .thumbs {gap:.54em}
+  .photo-modes {gap:.6em}
+  .photo-tools {gap:.28em}
+}
+@media (max-width:760px) {
+  .gallery .tabs {justify-content:space-between; flex-wrap:wrap; gap:.15em .45em}
+  .photo-index {margin:0 0 .5em; max-width:100%; width:100%; border-bottom:none; font-size:.9rem; min-height:36px}
+  .spread {display:block; padding-top:1.1em}
+  .description {margin-top:1.15em}
+  .description .copper {margin-bottom:.7em}
+  .photo-bar {margin-top:.75em}
+  .frame {max-height:65svh}
+  .arrows {gap:.6em}
+  .photo-modes {font-size:.94em}
+  .thumbs {margin-top:1.4em}
+  .lightbox {padding:0; width:100%; max-height:100dvh; zoom:calc(1 / var(--site-scale))}
+  .lightbox-head {font-size:.9em; min-height:4.3em; margin:0; padding:.45em .75em}
+  .lightbox-head strong {min-width:0; overflow-wrap:anywhere; hyphens:auto}
+  .close-photo {flex-shrink:0}
+  .lightbox .frame {height:min(58dvh,115vw); max-height:none}
+  .lightbox .photo-bar {padding:0 .65em .65em}
+  .lightbox .color-note {margin:0; padding:0 .75em .8em}
+}
+@media (max-width:450px) {
+  .photo-bar {gap:.4em}
+  .arrows {gap:.4em}
+  .photo-tools {gap:.22em}
+  .photo-modes {font-size:.9em}
+}
+@media (max-width:385px) {
+  .arrows {gap:.4em}
+  .arrows button {width:43px; height:45px}
+  .photo-bar {font-size:.93rem; gap:.4em}
+  .photo-modes {gap:.5em}
+}
+@media (max-width:350px) {
+  .photo-slot .photo-bar:has(.photo-modes),.lightbox .photo-bar:has(.photo-modes) {justify-content:center; column-gap:3em}
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .lightbox {width:100vw; height:100dvh; max-height:100dvh; padding:.4em 1em}
+  .lightbox-head {margin-bottom:.35em}
+  .lightbox .frame {height:calc(100dvh - 9.8em)}
+  .lightbox .photo-bar {margin-top:.35em}
+  .lightbox .color-note {margin-top:.25em}
+}
