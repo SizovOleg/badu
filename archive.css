@@ -169,6 +169,16 @@ a:hover .chapter {text-decoration:underline}
 .bio-hero .portrait {width:34%; top:1.65em; bottom:auto; left:-3.8%}
 .bio-hero::before {width:min(46%,820px); background-position:86% center; background-size:cover; mask-image:linear-gradient(to right,transparent 8%,#000 63%),linear-gradient(to top,transparent,#000 28%); mask-composite:intersect}
 .bio-hero .lead p {max-width:31em}
+/* Правый край берега следует за меню и колонкой содержимого. */
+@media (min-width:901px) {
+  .strip::before,.bio-hero::before {right:calc((100% - var(--page)) / 2)}
+  .strip::before {mask-image:linear-gradient(to right,transparent 1%,#000 35% 92%,transparent)}
+  .bio-hero .banner {padding-left:calc(.32 * var(--page))}
+  .bio-hero::before {
+    width:min(44%,645px); background-position:78% center;
+    mask-image:linear-gradient(to right,transparent 24%,#000 62% 91%,transparent),linear-gradient(to top,transparent,#000 28%);
+  }
+}
 .bio-body {display:grid; grid-template-columns:32% minmax(0,1fr); gap:5%; padding-top:1em; align-items:start}
 .bio-body aside {padding:clamp(110px,15vw,240px) 15% 0 6%}
 .next {border-bottom:1px solid var(--line); justify-content:space-between; padding:.88em 0; width:100%}

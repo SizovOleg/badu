@@ -47,7 +47,8 @@ function gallery(album,args){
   const selected=args.get('photo')||legacyPhotos[legacy];
   let pos=field?list.findIndex(p=>p.no===selected):legacy;
   if(!list[pos])pos=0;
-  let color=field && args.get('color')==='1';
+  let color=field && args.get('color')!=='0';
+  const photoSrc=p=>'assets/'+(color?p.colorFile:p.file);
   const base=field?'#photos/field':'#photos/people';
   main.innerHTML=titleStrip('Фотографии','Фотоальбом')+`
     <section class="gallery wrap light-photos" aria-label="Фотографии">
@@ -94,7 +95,7 @@ function gallery(album,args){
           <article aria-live="polite" aria-atomic="true"></article>
           <div class="thumbs" aria-label="Миниатюры">
             ${list.map((p,i)=>`<button data-index="${i}" aria-label="${p.no||i+1}. ${esc(p.title)}" title="${p.no||i+1}. ${esc(p.title)}">
-              <img src="assets/${p.file}" alt="" loading="lazy"></button>`).join('')}
+              <img src="${photoSrc(p)}" alt="" loading="lazy"></button>`).join('')}
           </div>
           ${field?'<button class="all-photos" aria-expanded="false">Все 50 снимков</button>':''}
         </div>
@@ -122,7 +123,7 @@ function gallery(album,args){
       button.hidden=!expanded && Math.floor(i/10)!==Math.floor(pos/10);
       button.setAttribute('aria-pressed',i===pos);
       if(!button.hidden){
-        const src='assets/'+(color?list[i].colorFile:list[i].file);
+        const src=photoSrc(list[i]);
         const img=button.querySelector('img');
         if(img.getAttribute('src')!==src)img.src=src;
       }
@@ -131,7 +132,7 @@ function gallery(album,args){
   function show(index,save=true){
     pos=(index+list.length)%list.length;
     const p=list[pos];
-    const src='assets/'+(color?p.colorFile:p.file);
+    const src=photoSrc(p);
     const img=new Image();
     img.draggable=false;
     img.alt=(color?'Раскраска. ':'')+p.caption;
@@ -159,7 +160,7 @@ function gallery(album,args){
     if(select)select.value=p.no;
     updateThumbnails();
     if(save){
-      const query=field?'photo='+p.no+(color?'&color=1':''):'n='+(pos+1);
+      const query=field?'photo='+p.no+'&color='+Number(color):'n='+(pos+1);
       history.replaceState(null,'',base+'?'+query);
     }
   }
