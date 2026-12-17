@@ -116,6 +116,10 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 .edition .read:hover {color:var(--accent)}
 .edition .read .icon {width:1.12em; height:1.12em}
 .volume:hover .title,.record:hover h2,.next:hover,.back:hover {text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em}
+.journal-access:not([hidden]) {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25em 1.2em; padding:.8em 0; font-size:.9em; border-bottom:1px solid var(--line)}
+.journal-access label {display:flex; align-items:center; gap:.5em; min-height:34px; cursor:pointer}
+.journal-access input {margin:0; width:1.1em; height:1.1em; accent-color:var(--ink)}
+.journal-access span {color:var(--muted)}
 .rows {margin-top:.6em}
 .record {display:grid; grid-template-columns:11% minmax(0,1fr) auto; align-items:center; column-gap:3.8%; padding:1.35em 2.1%; border-bottom:1px solid var(--line)}
 .record .year {font-size:clamp(1.8rem,2.85vw,2.9rem); letter-spacing:-.04em}

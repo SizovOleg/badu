@@ -1,9 +1,21 @@
 const local = false;
-const pdfPath = key => (local?'../library/':'books/')+key+'.pdf';
-const readerPath = (key,page=1) => 'reader.html?book='+key+'&page='+page;
-const downloadName = book => book.title+' ('+book.year+').pdf';
+// Книги используют короткие ключи, журнальные PDF привязаны к номерам карточек.
+const journalSizes = {
+  '2701652':3417950, '2701763':7066261, '7062695':2061159, '10689455':481735,
+  '72430128':423671, '72430297':368913, 'lisitsyna-2019':56453, '341397742':8659618
+};
+const journalPDF = id => Object.hasOwn(journalSizes,id);
+function pdfPath(key){
+  const folder=journalPDF(key)?'articles/':local?'':'books/';
+  return (local?'../library/':'')+folder+key+'.pdf';
+}
+const readerPath = (key,page=1) => 'reader.html?'+(journalPDF(key)?'article':'book')+'='+key+'&page='+page;
+const downloadName = work => work.title+' ('+work.year+').pdf';
 const fileSizes = {course:7754689,gas:18367013,bovanenkovo:81386305,harasavey:60612969,gydan:37368422,zones:13638364,dynamics:39275477,ice:40565327};
-const fileSize = book => (fileSizes[book.key]/1000000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' МБ';
+function fileSize(work){
+  const bytes=work.key?fileSizes[work.key]:journalSizes[work.id];
+  return bytes<1000000?Math.round(bytes/1000)+' КБ':(bytes/1000000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' МБ';
+}
 // Для коллективных изданий отдельно указываем роль Ю. Б. Баду.
 const books = [
   {
@@ -78,6 +90,15 @@ const books = [
   return {type:'Книга', ...records.find(item=>item.id===book.id), pdf:copy, cover:copy?'books/'+book.key+'.jpg':null, ...book};
 });
 const works = [...books, ...records.filter(r=>r.type!=='Книга')];
+const review = {
+  id:'lisitsyna-2019', reviewOf:'123449479', type:'Рецензия', year:2019, authors:'Лисицына О.М.',
+  title:'Новый взгляд на криолитогенез морских отложений газоносных структур Ямала',
+  subtitle:'Рецензия на книгу Ю. Б. Баду «Криогенная толща газоносных структур Ямала»',
+  source:'Криосфера Земли, том 23, № 2, с. 102-103', doi:'https://doi.org/10.21782/KZ1560-7496-2019-2(102-103)'
+};
+// Рецензия доступна для поиска, но не входит в число статей Ю. Б. Баду.
+const catalogueEntries=[...works,review];
+for(const item of catalogueEntries)if(journalPDF(item.id))item.pdf=true;
 const films = [
   {id:'pl2gBxN0RAI', record:'426818545', date:'11 февраля 2021', length:'1:51:55', title:'Мерзлота, мёрзлая толща, криогенная толща',
     info:'Лекция из цикла «Вечная мерзлота в пространстве и времени» к 75-летию кафедры криолитологии и гляциологии МГУ. Совместный семинар с Институтом географии РАН.', image:'talk2.jpg'},

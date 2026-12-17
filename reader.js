@@ -1,7 +1,11 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
-const book = books.find(b=>b.pdf && b.key===params.get('book'));
+const journal=params.has('article');
+const publication=journal
+  ? catalogueEntries.find(item=>journalPDF(item.id)&&item.id===params.get('article'))
+  : books.find(item=>item.pdf&&item.key===params.get('book'));
+const pdfKey=publication?.key||publication?.id;
 const requested = Math.max(1,parseInt(params.get('page'),10)||1);
 const statusBox = $('#message');
 const number = $('#number');
@@ -14,25 +18,32 @@ function showMessage(text){
 }
 function failure(error){
   console.error(error);
-  showMessage('Не удалось показать книгу. Можно открыть PDF отдельно или скачать его.');
+  showMessage('Не удалось показать документ. Можно открыть PDF отдельно или скачать его.');
 }
 function prepare(){
-  const url=pdfPath(book.key);
-  document.title=book.title+' | Чтение';
-  $('h1').textContent=book.title;
-  $('.back').href='index.html#work/'+book.id;
+  const url=pdfPath(pdfKey);
+  document.title=publication.title+' | Чтение';
+  $('h1').textContent=publication.title;
+  $('.back').href='index.html#work/'+publication.id;
+  if(journal){
+    $('.back span').textContent=publication.reviewOf?'К рецензии':'К статье';
+    chapters.hidden=true;
+    $('#scroll').setAttribute('aria-label','Страницы публикации');
+    for(const el of [$('#search summary'),searchInput])el.setAttribute('aria-label','Найти в публикации');
+    $('#search summary').title='Найти в публикации';
+  }
   $('#download').href=url;
   $('#download').hidden=false;
-  $('#download').download=downloadName(book);
-  $('#download small').textContent=fileSize(book);
-  $('#notice').hidden=book.key!=='zones';
+  $('#download').download=downloadName(publication);
+  $('#download small').textContent=fileSize(publication);
+  $('#notice').hidden=pdfKey!=='zones';
   $('#message a').href=url+'#page='+requested;
   $('#message a').hidden=false;
   return url;
 }
 function openFile(url){
   const frame=document.createElement('iframe');
-  frame.title=book.title;
+  frame.title=publication.title;
   frame.src=url+'#page='+requested;
   $('#scroll').replaceWith(frame);
   statusBox.hidden=true;
@@ -65,14 +76,14 @@ async function openOnline(url){
   number.max=count;
   $('#pages').textContent='/ '+count;
   const contents=$('.contents');
-  const sections=[[1,'Начало книги'],...(book.sections||[])];
+  const sections=journal?[]:[[1,'Начало книги'],...(publication.sections||[])];
   function jump(n){
     viewer.currentPageNumber=clamp(n);
     container.focus({preventScroll:true});
   }
   for(const [n,label] of sections){
     const a=document.createElement('a');
-    a.href=readerPath(book.key,n);
+    a.href=readerPath(pdfKey,n);
     a.textContent=label;
     const mark=document.createElement('b');
     mark.textContent=n;
@@ -94,7 +105,7 @@ async function openOnline(url){
       if(active===i)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     });
-    const address=readerPath(book.key,n);
+    const address=readerPath(pdfKey,n);
     if(!location.href.endsWith(address))history.replaceState(null,'',address);
     $('#message a').href=url+'#page='+n;
   }
@@ -176,7 +187,7 @@ async function openOnline(url){
   linkService.setDocument(doc);
   viewer.setDocument(doc);
 }
-if(!book)showMessage('Такой книги нет в электронной библиотеке. Вернитесь к списку трудов.');
+if(!publication)showMessage('Такой публикации нет в электронной библиотеке. Вернитесь к списку трудов.');
 else {
   const url=prepare();
   if(location.protocol==='file:')openFile(url);

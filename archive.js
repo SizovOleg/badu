@@ -25,7 +25,7 @@ const portrait = '<img src="assets/portrait.webp" alt="Гравюра по фо�
 const countLabel = n => String(n).padStart(2,'0');
 const groups={books:['Книги','Книга'],articles:['Статьи','Статья'],talks:['Доклады','Доклад'],abstracts:['Тезисы','Тезисы'],courses:['Курсы','Курс']};
 const normalized=s=>s.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]+/g,' ').trim();
-const lookup=new Map(works.map(r=>[r.id,normalized([r.title,r.subtitle,r.year,r.authors,r.type,r.source,r.note].join(' '))]));
+const lookup=new Map(catalogueEntries.map(r=>[r.id,normalized([r.title,r.subtitle,r.year,r.authors,r.type,r.source,r.note,r.doi].join(' '))]));
 const person=(s)=>s.replace(/([А-ЯЁ]\.)([А-ЯЁ]\.)/g,'$1 $2');
 const menu=$('.menu');
 function closeMenu(){
@@ -85,7 +85,7 @@ function lineItem(r){
   return `<a class="record" href="#work/${r.id}">
     <span class="year">${r.year}</span>
     <div><h2 lang="${/^[A-Za-z]/.test(r.title)?'en':'ru'}">${esc(r.title)}</h2>
-    <p>${esc(person(r.authors))} <span>·</span> ${esc(source||label)}</p></div>
+    <p>${r.reviewOf?'Рецензия · ':''}${esc(person(r.authors))} <span>·</span> ${esc(source||label)}</p></div>
     <span class="action-label">${r.textUrl||r.pdf?'PDF':r.html?'Текст':''}${icon('arrow')}</span></a>`;
 }
 const workOrder=(a,b)=>b.year-a.year||Number(/^[A-Za-z]/.test(a.title))-Number(/^[A-Za-z]/.test(b.title));
@@ -106,20 +106,33 @@ function catalogue(page,args){
           <button data-mode="list" title="Списком" aria-label="Списком">${icon('list')}</button>
         </div>
       </div>
+      <div class="journal-access" hidden>
+        <label><input type="checkbox" id="local-pdfs"> Только с PDF на сайте <span></span></label>
+        <a href="#work/${review.id}">Рецензия О. М. Лисицыной на книгу Баду ${icon('arrow')}</a>
+      </div>
       <div id="results" aria-live="polite"></div>
     </section>`;
   const input=$('.search input');
+  const onlyPDF=$('#local-pdfs');
+  onlyPDF.checked=kind==='articles'&&args.get('pdf')==='1';
   input.value=query;
   function refresh(save=true){
     const terms=normalized(query).split(' ');
     const matches=r=>terms.every(word=>lookup.get(r.id).includes(word));
-    const filtered=works.filter(matches);
+    const filtered=catalogueEntries.filter(matches);
     const choices=query?{all:['Все',''],...groups}:groups;
     const tabs=$('.filters');
     tabs.innerHTML=Object.entries(choices).map(([key,[text,type]])=>
       `<button data-type="${key}" aria-pressed="${kind===key}">${text} <small>${filtered.filter(r=>!type||r.type===type).length}</small></button>`).join('');
     const type=choices[kind][1];
-    const list=kind==='books'&&mode==='grid'?displayBooks.filter(matches):filtered.filter(r=>!type||r.type===type).sort(workOrder);
+    const articles=kind==='articles';
+    $('.journal-access').hidden=!articles;
+    const available=filtered.filter(r=>r.type==='Статья'&&r.pdf).length;
+    $('.journal-access span').textContent='('+available+')';
+    $('.journal-access a').hidden=!matches(review);
+    const limited=articles&&onlyPDF.checked;
+    const list=kind==='books'&&mode==='grid'?displayBooks.filter(matches):
+      filtered.filter(r=>(!type||r.type===type)&&(!limited||r.pdf)).sort(workOrder);
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode));
     $('#results').innerHTML=(!list.length?`<div class="empty"><h2>Ничего не найдено</h2><p>Попробуйте другое слово или смените раздел.</p><button class="button">Сбросить поиск</button></div>`:
       mode==='grid'&&kind==='books'?shelf(list):`<div class="rows ${mode}">${list.map(lineItem).join('')}</div>`);
@@ -127,12 +140,14 @@ function catalogue(page,args){
     if(save){
       const params=new URLSearchParams({type:kind,view:mode});
       if(query)params.set('q',query);
+      if(limited)params.set('pdf','1');
       history.replaceState(null,'','#'+page+'?'+params);
     }
     previous={hash:location.hash||'#home',y:0};
   }
   function search(){
     query=input.value.trim();
+    onlyPDF.checked=false;
     kind=query?'all':'books';
     mode=kind==='books'?'grid':'list';
     refresh();
@@ -151,7 +166,8 @@ function catalogue(page,args){
     const b=e.target.closest('button');
     if(b){mode=b.dataset.mode;refresh();}
   };
-  $('#results').onclick=e=>{if(e.target.closest('a'))previous.y=scrollY;};
+  onlyPDF.onchange=()=>refresh();
+  $('.catalogue').onclick=e=>{if(e.target.closest('a'))previous.y=scrollY;};
   refresh(false);
 }
 
@@ -170,7 +186,8 @@ function copyText(btn,value) {
   else fallback();
 }
 function detail(work,args){
-  const pdf=work.pdf?pdfPath(work.key):'';
+  const pdfKey=work.key||work.id;
+  const pdf=work.pdf?pdfPath(pdfKey):'';
   const talk=films.find(f=>f.record===work.id);
   const href=pdf||work.textUrl||work.html||work.reader||(talk?watch(talk):'');
   const link=local?work.doi||work.publisher||work.url:location.href.split('?')[0];
@@ -180,7 +197,7 @@ function detail(work,args){
   const source=work.source.replace(/^в журнале |^в сборнике /i,'');
   const cite=[authors, [work.title,work.subtitle].filter(Boolean).join('. ')+'.',work.key?source:work.year+'. '+source].filter(Boolean).join(' ');
   const actions=[
-    pdf?`<a href="${readerPath(work.key)}">${icon('book')} Читать на сайте</a>
+    pdf?`<a href="${readerPath(pdfKey)}">${icon('book')} Читать на сайте</a>
       <a class="download" href="${pdf}" download="${esc(downloadName(work))}">${icon('download')} Скачать PDF <small>${fileSize(work)}</small></a>`:
       href?outside(href,talk?icon('play')+' Смотреть на YouTube':icon('book')+(work.html?' Читать статью':' Читать PDF')):'',
     link?`<button class="link-copy">${icon('link')} ${local?'Ссылка на источник':'Скопировать ссылку'}</button>`:'',
@@ -188,6 +205,9 @@ function detail(work,args){
   const tabs={};
   const details=pdf&&work.key==='zones'?'<p class="warning">Скан неполный. Пропущено 18 печатных страниц (55-56, 65-66, 159-162, 165-166, 169-170 и 201-206).</p>':'';
   const sources=[
+    work.id===review.reviewOf&&`<a href="#work/${review.id}">Рецензия О. М. Лисицыной (2019) ${icon('arrow')}</a>`,
+    work.reviewOf&&`<a href="#work/${work.reviewOf}">Книга Ю. Б. Баду (2018) ${icon('arrow')}</a>`,
+    pdf&&work.textUrl&&outside(work.textUrl,'PDF на сайте журнала '+icon('open')),
     work.reader&&outside(work.reader,'BookOnLime '+icon('open')),
     work.publisher&&outside(work.publisher,'Издательство МГУ '+icon('open')),
     work.url&&outside(work.url,'ИСТИНА МГУ '+icon('open')),
@@ -198,7 +218,7 @@ function detail(work,args){
     ${work.key==='course'?'<p><a href="#photos/field">Фотоальбом из книги · 50 снимков '+icon('arrow')+'</a></p>':''}`];
   if(work.sections) tabs.contents=['Содержание',`<p class="credit">Избранные разделы.${pdf?' Нумерация по файлу PDF.':''}</p>
     ${work.sections.map(([n,t])=>`<a href="${esc(readerPath(work.key,n))}"><span class="chapter">${esc(t)}<b>${n}</b></span></a>`).join('')}`];
-  tabs.cite=[work.key||work.type==='Статья'||work.type==='Тезисы'?'Как цитировать':'Описание',
+  tabs.cite=[work.key||work.type==='Статья'||work.type==='Тезисы'||work.reviewOf?'Как цитировать':'Описание',
     `<p>${esc(cite)}${work.doi?' '+esc(work.doi):''}</p><button class="copy-cite">${icon('copy')} Скопировать описание</button>`];
   const chosen=Object.hasOwn(tabs,args.get('part'))?args.get('part'):Object.keys(tabs)[0];
   main.innerHTML=`<section class="work-page">
@@ -220,7 +240,7 @@ function detail(work,args){
       <div class="references">${sources}</div>
     </div></article></div></section>`;
   if(href)$('.actions a').className='button';
-  if(pdf)$('aside a').setAttribute('aria-label','Читать PDF');
+  if(pdf&&work.key)$('.detail aside a').setAttribute('aria-label','Читать PDF');
   if(link){
     const btn=$('.link-copy');
     if(local)btn.innerHTML=icon('link')+' Скопировать ссылку на источник';
@@ -247,7 +267,7 @@ function biography(){
     <ol class="timeline">${milestones.map(([y,t,key])=>`<li><b>${y}</b><div><p>${t}</p>${key.startsWith('#')?`<a href="${key}">${key==='#video'?'Смотреть лекцию':key.startsWith('#photos')?'Фотографии':'Открыть книгу'} ${icon('arrow')}</a>`:creditLink(key)}</div></li>`).join('')}</ol>
     <h2>Наблюдения на Ямале</h2>
     <p>В 1977 году на Ямале Юрий Борисович наблюдал, как со дна озёр поднимаются пузырьки газа. Через сорок лет он вернулся к этим наблюдениям в статье о газопроявлениях в морских отложениях полуострова.</p>
-    <p><a href="#work/72430128">О статье</a> · ${outside(fullTexts['72430128']+'#page=2','«Криосфера Земли», 2017, с. 43 '+icon('open'))}</p>
+    <p><a href="#work/72430128">О статье</a> · <a href="${esc(readerPath('72430128',2))}">«Криосфера Земли», 2017, с. 43 ${icon('book')}</a></p>
     <h2>Работа со студентами</h2>
     <p>В МГУ Юрий Баду читал курсы по криолитологии и криологии Земли. Под его руководством студенты исследовали подземные льды, температуру и засолённость мёрзлых пород Ямала.</p>
     <p>${creditLink('teaching')}</p>
@@ -258,6 +278,7 @@ function about(){
     <div class="info"><article><h2>Как пользоваться</h2>
     <p>Введите в <a href="#works">каталоге</a> часть названия, фамилию соавтора или год. Откройте карточку работы, чтобы найти текст и скопировать библиографическое описание.</p>
     <p>Восемь книг можно читать на сайте и скачивать в PDF. Выберите главу в оглавлении или введите номер страницы файла. Например, откройте <a href="${esc(readerPath('course',480))}">раздел о криолитологических зонах</a> в «Криолитологии».</p>
+    <p>На сайте также доступны <a href="#works?type=articles&amp;pdf=1">семь статей из журнала «Криосфера Земли»</a> и <a href="#work/${review.id}">рецензия О. М. Лисицыной</a> на монографию Юрия Баду.</p>
     <p>В фотоальбоме собраны <a href="#photos/field">все 50 снимков из «Криолитологии»</a>. На вкладке <a href="#photos/people">«Учёный и коллеги»</a> можно найти снимки из университетского архива.</p>
     </article><article><h2>Источники</h2>
     <ul class="source-list">${['profile','press','dept','graduates','faculty','alumni'].map(k=>'<li>'+creditLink(k)+'</li>').join('')}</ul>
@@ -295,7 +316,7 @@ function route(){
   const [path,query]=location.hash.slice(1).split('?');
   const [key,sub]=path.split('/');
   const args=new URLSearchParams(query);
-  const work=key==='work'?works.find(w=>w.id===sub):null;
+  const work=key==='work'?catalogueEntries.find(w=>w.id===sub):null;
   const page=work?'work':key==='home'&&query?'works':Object.hasOwn(pages,key)?key:'home';
   document.body.classList.toggle('title-page',page==='home');
   const y=(previous&&previous.hash===(location.hash||'#home'))?previous.y:0;
