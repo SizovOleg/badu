@@ -1,6 +1,28 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
+const embedded=params.has('embed')&&window.parent!==window;
+const host=embedded?window.frameElement:null;
+if(embedded){
+  document.documentElement.classList.add('embedded');
+  $('header').hidden=true;
+  const expand=$('#expand');
+  if(document.fullscreenEnabled){
+    expand.hidden=false;
+    expand.onclick=async()=>{
+      try{
+        if(document.fullscreenElement)await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      }catch(error){console.error(error);}
+    };
+    document.addEventListener('fullscreenchange',()=>{
+      const full=Boolean(document.fullscreenElement);
+      expand.title=full?'Выйти из полноэкранного режима':'На весь экран';
+      expand.setAttribute('aria-label',expand.title);
+      expand.setAttribute('aria-pressed',full);
+    });
+  }
+}
 const journal=params.has('article');
 const publication=journal
   ? catalogueEntries.find(item=>journalPDF(item.id)&&item.id===params.get('article'))
@@ -36,7 +58,7 @@ function prepare(){
   $('#download').hidden=false;
   $('#download').download=downloadName(publication);
   $('#download small').textContent=fileSize(publication);
-  $('#notice').hidden=pdfKey!=='zones';
+  $('#notice').hidden=embedded||pdfKey!=='zones';
   $('#message a').href=url+'#page='+requested;
   $('#message a').hidden=false;
   return url;
@@ -59,12 +81,13 @@ async function openOnline(url){
   document.head.prepend(style);
   const pdf=await import('./pdfjs/build/pdf.min.mjs');
   pdf.GlobalWorkerOptions.workerSrc=new URL('pdfjs/build/pdf.worker.min.mjs',location.href).href;
-  const [{PDFViewer,EventBus,PDFLinkService,PDFFindController}]=await Promise.all([import('./pdfjs/web/pdf_viewer.mjs'),styles]);
+  const [{PDFViewer,PDFSinglePageViewer,EventBus,PDFLinkService,PDFFindController}]=await Promise.all([import('./pdfjs/web/pdf_viewer.mjs'),styles]);
   const container=$('#scroll');
   const eventBus=new EventBus();
   const linkService=new PDFLinkService({eventBus});
   const findController=new PDFFindController({eventBus,linkService});
-  const viewer=new PDFViewer({container,viewer:$('#viewer'),eventBus,linkService,findController,removePageBorders:true});
+  const Viewer=embedded?PDFSinglePageViewer:PDFViewer;
+  const viewer=new Viewer({container,viewer:$('#viewer'),eventBus,linkService,findController,removePageBorders:true});
   linkService.setViewer(viewer);
   const task=pdf.getDocument({
     url,wasmUrl:'./pdfjs/wasm/',standardFontDataUrl:'./pdfjs/standard_fonts/',iccUrl:'./pdfjs/iccs/',
@@ -105,13 +128,21 @@ async function openOnline(url){
       if(active===i)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     });
-    const address=readerPath(pdfKey,n);
-    if(!location.href.endsWith(address))history.replaceState(null,'',address);
+    if(host){
+      host.dispatchEvent(new CustomEvent('reader-page',{detail:n}));
+    }else if(!embedded){
+      const address=readerPath(pdfKey,n);
+      if(!location.href.endsWith(address))history.replaceState(null,'',address);
+    }
     $('#message a').href=url+'#page='+n;
   }
   const initialFactor=Number(getComputedStyle(document.documentElement).getPropertyValue('--site-scale'))||1;
   let automatic=true;
   function fitPage(){
+    if(embedded){
+      viewer.currentScaleValue='page-fit';
+      return;
+    }
     viewer.currentScaleValue=container.clientWidth<820?'page-width':'auto';
     viewer.currentScale=viewer.currentScale*initialFactor;
   }
@@ -124,6 +155,7 @@ async function openOnline(url){
     fitPage();
     const n=clamp(requested);
     viewer.currentPageNumber=n;
+    if(embedded&&params.has('contents')&&!journal)chapters.open=true;
     displayPage(n);
     viewer.update();
   });
@@ -132,7 +164,11 @@ async function openOnline(url){
   eventBus.on('pagerendered',e=>{
     if(e.pageNumber!==viewer.currentPageNumber)return;
     if(e.error)failure(e.error);
-    else statusBox.hidden=true;
+    else {
+      // В сканах размеры листов различаются. Меняем масштаб после смены листа в PDF.js.
+      if(embedded&&automatic)fitPage();
+      statusBox.hidden=true;
+    }
   });
   $('#jump').onsubmit=e=>{e.preventDefault();jump(number.value);};
   number.onfocus=()=>number.select();
@@ -141,9 +177,25 @@ async function openOnline(url){
   $('#next').onclick=()=>jump(viewer.currentPageNumber+1);
   $('#out').onclick=()=>changeScale(1/1.2);
   $('#in').onclick=()=>changeScale(1.2);
+  if(embedded){
+    $('#fit').title='Показать страницу целиком';
+    $('#fit').setAttribute('aria-label',$('#fit').title);
+    let start=null;
+    container.addEventListener('touchstart',e=>{
+      start=automatic&&e.touches.length===1?e.touches[0]:null;
+    },{passive:true});
+    container.addEventListener('touchend',e=>{
+      if(!start)return;
+      const dx=e.changedTouches[0].clientX-start.clientX;
+      const dy=e.changedTouches[0].clientY-start.clientY;
+      start=null;
+      if(Math.abs(dx)>Math.max(48,Math.abs(dy)*2))jump(viewer.currentPageNumber+(dx<0?1:-1));
+    },{passive:true});
+  }
   $('#fit').onclick=()=>{
-    automatic=false;
-    viewer.currentScaleValue='page-width';
+    automatic=embedded;
+    if(embedded)fitPage();
+    else viewer.currentScaleValue='page-width';
   };
   window.addEventListener('resize',()=>{
     if(automatic)fitPage();
@@ -179,9 +231,9 @@ async function openOnline(url){
     if(e.key==='Escape'){search.open=chapters.open=false;container.focus();return;}
     if(e.key.toLowerCase()==='f'&&(e.ctrlKey||e.metaKey)){e.preventDefault();search.open=true;searchInput.select();return;}
     if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,summary,button'))return;
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'||(embedded&&automatic&&['PageUp','PageDown'].includes(e.key))){
       e.preventDefault();
-      jump(viewer.currentPageNumber+(e.key==='ArrowLeft'?-1:1));
+      jump(viewer.currentPageNumber+(['ArrowLeft','PageUp'].includes(e.key)?-1:1));
     }
   });
   linkService.setDocument(doc);

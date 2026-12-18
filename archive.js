@@ -76,7 +76,7 @@ function shelf(list){
     ${b.cover?binding(b):`<span class="paper" aria-hidden="true">${icon('book')}</span>`}
     <div class="edition"><span class="year">${b.year}</span>
       <a class="volume" href="#work/${b.id}"><span class="title">${esc(b.title)}</span></a>
-      ${b.pdf?`<a class="read" href="${esc(readerPath(b.key))}" aria-label="Читать «${esc(b.title)}»">${icon('book')} Читать</a>`:''}
+      ${b.pdf?`<a class="read" href="#work/${b.id}" aria-label="Читать «${esc(b.title)}»">${icon('book')} Читать</a>`:''}
     </div>
   </div>`).join('')}</div>`;
 }
@@ -190,15 +190,15 @@ function detail(work,args){
   const pdf=work.pdf?pdfPath(pdfKey):'';
   const talk=films.find(f=>f.record===work.id);
   const href=pdf||work.textUrl||work.html||work.reader||(talk?watch(talk):'');
-  const link=local?work.doi||work.publisher||work.url:location.href.split('?')[0];
+  const link=local?work.doi||work.publisher||work.url:location.href;
+  const page=Math.max(1,parseInt(args.get('page'),10)||1);
   const back=previous?.hash||(work.key?'#works':'#works?type=articles');
   const authors=person(work.authors);
   const type=work.key==='course'?'Учебное пособие':work.type;
   const source=work.source.replace(/^в журнале |^в сборнике /i,'');
   const cite=[authors, [work.title,work.subtitle].filter(Boolean).join('. ')+'.',work.key?source:work.year+'. '+source].filter(Boolean).join(' ');
   const actions=[
-    pdf?`<a href="${readerPath(pdfKey)}">${icon('book')} Читать на сайте</a>
-      <a class="download" href="${pdf}" download="${esc(downloadName(work))}">${icon('download')} Скачать PDF <small>${fileSize(work)}</small></a>`:
+    pdf?`<a class="download" href="${pdf}" download="${esc(downloadName(work))}">${icon('download')} Скачать PDF <small>${fileSize(work)}</small></a>`:
       href?outside(href,talk?icon('play')+' Смотреть на YouTube':icon('book')+(work.html?' Читать статью':' Читать PDF')):'',
     link?`<button class="link-copy">${icon('link')} ${local?'Ссылка на источник':'Скопировать ссылку'}</button>`:'',
   ].join('');
@@ -216,45 +216,63 @@ function detail(work,args){
   ].filter(Boolean).join('');
   if(work.note)tabs.about=['О книге',`<p>${esc(work.note)}</p><p class="credit">Редакционная аннотация</p>
     ${work.key==='course'?'<p><a href="#photos/field">Фотоальбом из книги · 50 снимков '+icon('arrow')+'</a></p>':''}`];
-  if(work.sections) tabs.contents=['Содержание',`<p class="credit">Избранные разделы.${pdf?' Нумерация по файлу PDF.':''}</p>
-    ${work.sections.map(([n,t])=>`<a href="${esc(readerPath(work.key,n))}"><span class="chapter">${esc(t)}<b>${n}</b></span></a>`).join('')}`];
+  if(journalNotes[work.id])tabs.about=[work.reviewOf?'О рецензии':'О статье',
+    `<p>${esc(journalNotes[work.id])}</p><p class="credit">Редакционная аннотация</p>`];
   tabs.cite=[work.key||work.type==='Статья'||work.type==='Тезисы'||work.reviewOf?'Как цитировать':'Описание',
     `<p>${esc(cite)}${work.doi?' '+esc(work.doi):''}</p><button class="copy-cite">${icon('copy')} Скопировать описание</button>`];
   const chosen=Object.hasOwn(tabs,args.get('part'))?args.get('part'):Object.keys(tabs)[0];
-  main.innerHTML=`<section class="work-page">
-    <div class="wrap"><a class="back" href="${esc(back)}">${icon('back')} ${previous?'Назад к трудам':work.key?'К книгам':'К трудам'}</a>
-    <article class="detail ${work.key?'':'plain'}">
-    ${work.key?`<aside>${pdf?'<a href="'+readerPath(work.key)+'">'+binding(work)+'</a>':binding(work)}</aside>`:''}
-    <div class="data">${copper(type+' <span>·</span> '+work.year)}
-      <h1 class="${work.title.length>28?'long':''}">${esc(work.title)}</h1>
+  const contents=args.get('part')==='contents'&&work.sections?'&amp;contents=1':'';
+  main.innerHTML=`<section class="work-page${pdf?' with-pdf':''}">
+    <div class="wrap"><div class="work-top"><a class="back" href="${esc(back)}">${icon('back')} ${previous?'Назад к трудам':work.key?'К книгам':'К трудам'}</a>
+    <span class="work-kind">${esc(type)} · ${work.year}</span></div>
+    <article class="detail">
+    ${work.cover?`<aside>${binding(work)}</aside>`:''}
+    <div class="data">
+      <h1>${esc(work.title)}</h1>
       ${work.subtitle&&work.key!=='course'?'<p class="subtitle">'+esc(work.subtitle)+'</p>':''}
-      <p class="authors">${esc(authors==='Баду Ю. Б.'?'Ю. Б. Баду':authors)}</p>
-      <p class="imprint">${esc(source).replace(/ISBN [0-9-]+/g,'<span style="display:inline-block">$&</span>')}</p>
+      <div class="byline"><p class="authors">${esc(authors==='Баду Ю. Б.'?'Ю. Б. Баду':authors)}</p>
+      <p class="imprint">${esc(source).replace(/ISBN [0-9-]+/g,'<span class="isbn">$&</span>')}</p></div>
       ${work.role&& !['Автор монографии','Автор учебного пособия'].includes(work.role)?'<p class="role">Ю. Б. Баду · '+esc(work.role.toLowerCase())+'</p>':''}
       ${details}${work.issue?'<p class="warning">В ИСТИНЕ указан № 1. Статья есть в '+outside(work.issue,'оглавлении № 2')+'. Номер выпуска требует сверки.</p>':''}
       ${talk?.chapters?'<p class="credit">В описании видеозаписи указана другая дата семинара, 12 ноября 2020 года.</p>':''}
       ${work.key&&!pdf?'<p class="credit">Электронной копии в собрании пока нет.</p>':''}
-      <div class="actions">${actions}</div>
-      <div class="tabs" role="group" aria-label="Информация о работе">${Object.entries(tabs).map(([part,[t]])=>`<button data-part="${part}">${t}</button>`).join('')}</div>
-      <div class="panel"></div>
+    </div></article>
+    <div class="actions">${actions}</div>
+    ${pdf?`<iframe class="inline-reader" title="Чтение PDF. ${esc(work.title)}" allowfullscreen
+      src="${esc(readerPath(pdfKey,page))}&amp;embed=1${contents}"></iframe>`:''}
+    <div class="work-notes">
+      <div class="tabs" role="group" aria-label="Информация о работе">${Object.entries(tabs).map(([part,[t]])=>`<button aria-controls="work-info" data-part="${part}">${t}</button>`).join('')}</div>
+      <div class="panel" id="work-info"></div>
       <div class="references">${sources}</div>
-    </div></article></div></section>`;
-  if(href)$('.actions a').className='button';
-  if(pdf&&work.key)$('.detail aside a').setAttribute('aria-label','Читать PDF');
+    </div>
+    </div></section>`;
+  if(href&&!pdf)$('.actions a').className='button';
   if(link){
     const btn=$('.link-copy');
     if(local)btn.innerHTML=icon('link')+' Скопировать ссылку на источник';
-    btn.onclick=()=>copyText(btn,link);
+    btn.onclick=()=>copyText(btn,local?link:location.href);
   }
+  const frame=$('.inline-reader');
+  const panel=$('.panel');
+  function updateLink(){
+    const query=args.toString();
+    history.replaceState(null,'','#work/'+work.id+(query?'?'+query:''));
+  }
+  frame?.addEventListener('reader-page',event=>{
+    if(!frame.isConnected)return;
+    if(event.detail>1)args.set('page',event.detail);
+    else args.delete('page');
+    updateLink();
+  });
   function selectPart(key){
     document.querySelectorAll('[data-part]').forEach(el=>el.setAttribute('aria-pressed',key===el.dataset.part));
-    $('.panel').innerHTML=tabs[key][1];
+    panel.innerHTML=tabs[key][1];
     if($('.copy-cite'))$('.copy-cite').onclick=()=>copyText($('.copy-cite'),cite+(work.doi?' '+work.doi:''));
   }
   selectPart(chosen);
   $('.tabs').onclick=e=>{
     const key=e.target.closest('button')?.dataset.part;
-    if(key){selectPart(key);history.replaceState(null,'','#work/'+work.id+'?part='+key);}
+    if(key){selectPart(key);args.set('part',key);updateLink();}
   };
 }
 function biography(){
