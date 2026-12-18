@@ -73,9 +73,11 @@ function binding(b){
 }
 function shelf(list){
   return `<div class="shelf">${list.map(b=>`<div class="shelf-entry">
-    <a class="volume" href="#work/${b.id}">${binding(b)}<span class="title">${esc(b.title)}</span></a>
+    ${b.cover?binding(b):`<span class="paper" aria-hidden="true">${icon('book')}</span>`}
     <div class="edition"><span class="year">${b.year}</span>
-    ${b.pdf?`<a class="read" href="${esc(readerPath(b.key))}" aria-label="Читать «${esc(b.title)}»">${icon('book')} Читать</a>`:''}</div>
+      <a class="volume" href="#work/${b.id}"><span class="title">${esc(b.title)}</span></a>
+      ${b.pdf?`<a class="read" href="${esc(readerPath(b.key))}" aria-label="Читать «${esc(b.title)}»">${icon('book')} Читать</a>`:''}
+    </div>
   </div>`).join('')}</div>`;
 }
 function lineItem(r){
@@ -85,7 +87,7 @@ function lineItem(r){
   return `<a class="record" href="#work/${r.id}">
     <span class="year">${r.year}</span>
     <div><h2 lang="${/^[A-Za-z]/.test(r.title)?'en':'ru'}">${esc(r.title)}</h2>
-    <p>${r.reviewOf?'Рецензия · ':''}${esc(person(r.authors))} <span>·</span> ${esc(source||label)}</p></div>
+    <p>${r.reviewOf?'Рецензия · ':''}${esc(person(r.authors))}<span class="source">${esc(source||label)}</span></p></div>
     <span class="action-label">${r.textUrl||r.pdf?'PDF':r.html?'Текст':''}${icon('arrow')}</span></a>`;
 }
 const workOrder=(a,b)=>b.year-a.year||Number(/^[A-Za-z]/.test(a.title))-Number(/^[A-Za-z]/.test(b.title));
@@ -93,7 +95,7 @@ let previous=null;
 function catalogue(page,args){
   let query=args.get('q')||'';
   let kind=Object.hasOwn(groups,args.get('type'))?args.get('type'):query?'all':'books';
-  let mode=args.get('view')==='list'?'list':args.get('view')==='grid'?'grid':kind==='books'?'grid':'list';
+  let mode=args.get('view')==='list'?'list':'grid';
   main.innerHTML=titleStrip('Научные труды')+`
     <section class="wrap catalogue" aria-label="Каталог публикаций">
       <form role="search" class="search">
@@ -149,7 +151,6 @@ function catalogue(page,args){
     query=input.value.trim();
     onlyPDF.checked=false;
     kind=query?'all':'books';
-    mode=kind==='books'?'grid':'list';
     refresh();
   }
   $('.search').onsubmit=e=>{e.preventDefault();search();};
@@ -158,7 +159,6 @@ function catalogue(page,args){
     const b=e.target.closest('button');
     if(!b)return;
     kind=b.dataset.type;
-    mode=kind==='books'?'grid':'list';
     refresh();
     $('[data-type="'+kind+'"]').focus({preventScroll:true});
   };

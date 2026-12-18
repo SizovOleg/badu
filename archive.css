@@ -79,7 +79,12 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 .strip .copper:empty,.about .copper {min-height:3px; margin-bottom:1.5em}
 
 /* Поиск, вкладки и каталог */
-.search {display:flex; gap:.75em; height:clamp(50px,3.65vw,61px); margin:clamp(17px,1.5vw,30px) 0 .42em; font:400 var(--nav) var(--serif)}
+.strip:has(+.catalogue) .wrap {min-height:clamp(148px,13vw,207px)}
+.strip:has(+.catalogue) h1 {font-size:min(var(--heading),3.45rem)}
+.strip:has(+.catalogue)::before {background-position:right 51%}
+.strip:has(+.catalogue) .copper {margin-bottom:1em}
+.catalogue {--work-gap:clamp(.85rem,1.25vw,1.3rem); --work-title:clamp(1.13rem,1.27vw,1.27rem); --work-small:clamp(.95rem,1.01vw,1.03rem)}
+.search {display:flex; gap:.75em; height:clamp(48px,3.25vw,54px); margin:1rem 0 .35em; font:400 min(var(--nav),1.18rem) var(--serif)}
 .search label {display:flex; flex:1; min-width:0; border:1px solid #617895; border-radius:6px; align-items:center; padding-inline:1em; gap:1.1em; background:#fff5}
 .search .icon {width:1.4em; height:1.4em}
 .search input {width:100%; height:100%; outline:0}
@@ -89,7 +94,8 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 .button:hover {color:white; background:var(--blue)}
 .bar,.tabs,.filters,.switch {display:flex; align-items:stretch}
 .bar,.tabs {border-bottom:1px solid var(--line); font:500 var(--nav)/1.3 var(--serif); justify-content:space-between; align-items:stretch}
-.bar {font-size:clamp(1.1rem,1.52vw,1.48rem)}
+.bar {font-size:clamp(1.06rem,1.32vw,1.28rem)}
+.bar .filters {flex-wrap:wrap; row-gap:0}
 .filters,.tabs {gap:clamp(.8rem,2.15vw,2rem); justify-content:flex-start}
 .filters button,.tabs :is(a,button) {font-weight:inherit; white-space:nowrap; position:relative; padding:.67em .68em .83em; letter-spacing:-.018em}
 .filters button small {font-size:.85em; margin-left:.26em; color:var(--muted); font-weight:400}
@@ -97,41 +103,46 @@ footer {border-top:1px solid var(--ink); margin-top:clamp(3rem,6vw,6rem)}
 :is(.filters,.tabs) :is([aria-pressed=true],[aria-current]) {font-weight:640}
 .switch {gap:.15em; align-items:center}
 .switch button {display:grid; place-items:center; height:44px; width:44px; color:var(--muted)}
-.switch button[aria-pressed=true] {color:var(--ink)}
+.switch button[aria-pressed=true] {color:var(--ink); background:#e5ebef; border-radius:4px}
 .switch button[aria-pressed=true] svg {stroke-width:2.2}
 .switch button:hover {color:var(--blue); background:#e6edf2}
-.shelf {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:clamp(28px,2.6vw,48px) 3.1% 0; column-gap:5.5%; row-gap:3em}
-.volume {display:flex; flex-direction:column; align-items:flex-start; min-width:0}
+.shelf,.rows.grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,21.5rem),1fr)); gap:var(--work-gap); margin-top:var(--work-gap)}
+.shelf-entry,.grid .record {border:1px solid #c6cdd1; background:#fffdf9; padding:var(--work-gap); border-radius:3px; min-width:0}
+.shelf-entry:hover,.grid .record:hover,.shelf-entry:focus-within,.grid .record:focus-visible {border-color:#8195aa}
+.shelf-entry {display:grid; grid-template-columns:clamp(5rem,26%,7rem) minmax(0,1fr); gap:var(--work-gap); align-items:start; position:relative}
+.volume {display:block; margin-top:.46rem; line-height:1.27}
+.volume::after {content:""; position:absolute; inset:0; z-index:1}
 .binding,.paper {display:block; position:relative; width:100%; aspect-ratio:.735; isolation:isolate; border-radius:4.3% 1.8% 1.8% 4%; overflow:hidden; box-shadow:0 13px 16px -12px #231e18a8, 1px 3px 5px #161f301f}
 .binding::after {position:absolute; inset:0; content:""; box-shadow:inset 0 0 0 1px #10182329; border-radius:inherit; background:linear-gradient(90deg,#0006,#fff2 2.2%,#0001 4%,#0003 4.8%,#fff1 5%,transparent 8%,transparent 98%,#0001)}
 .binding img {width:100%; height:100%; position:absolute; inset:0}
 .binding.gas img {width:338.6%; height:150%; left:-178%; top:-43.4%; max-width:none}
 .paper {background:#ebe6d9; display:flex; flex-direction:column; justify-content:center; padding:10%; border:1px solid #b9b2a2; border-radius:0; box-shadow:none; font:500 clamp(.85rem,1.28vw,1.4rem)/1.35 var(--serif); hyphens:auto; overflow-wrap:anywhere}
 .paper small {margin-bottom:1em; color:var(--muted)}
-.title {font-size:clamp(1.05rem,1.42vw,1.42rem); line-height:1.29; margin-top:.8em; letter-spacing:-.018em}
+.title {font-size:var(--work-title); letter-spacing:-.018em; font-weight:550}
 .year {font:400 1em var(--serif); color:var(--muted); font-variant-numeric:lining-nums tabular-nums}
-.shelf-entry {min-width:0}
-.shelf-entry .edition {display:flex; margin-top:.38em; gap:.75em; flex-wrap:wrap; align-items:center}
-.edition .read {font-size:.9em; color:var(--blue); display:inline-flex; align-items:center; gap:.38em}
+.shelf-entry .paper {background:#f1eee7; align-items:center; color:#62738a}
+.shelf-entry .paper svg {width:53%; height:auto}
+.shelf-entry .edition {min-width:0; line-height:1.25}
+.edition .read {position:relative; z-index:2; font-size:var(--work-small); color:var(--blue); display:inline-flex; align-items:center; gap:.38em; min-height:2.25rem; margin-top:.36rem}
 .edition .read:hover {color:var(--accent)}
 .edition .read .icon {width:1.12em; height:1.12em}
 .volume:hover .title,.record:hover h2,.next:hover,.back:hover {text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em}
-.journal-access:not([hidden]) {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25em 1.2em; padding:.8em 0; font-size:.9em; border-bottom:1px solid var(--line)}
+.journal-access:not([hidden]) {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25em 1.2em; padding:.54em 0; font-size:var(--work-small); border-bottom:1px solid var(--line)}
 .journal-access label {display:flex; align-items:center; gap:.5em; min-height:34px; cursor:pointer}
+.journal-access a:not([hidden]) {display:inline-flex; align-items:center; gap:.35em; text-wrap:balance}
 .journal-access input {margin:0; width:1.1em; height:1.1em; accent-color:var(--ink)}
 .journal-access span {color:var(--muted)}
-.rows {margin-top:.6em}
-.record {display:grid; grid-template-columns:11% minmax(0,1fr) auto; align-items:center; column-gap:3.8%; padding:1.35em 2.1%; border-bottom:1px solid var(--line)}
-.record .year {font-size:clamp(1.8rem,2.85vw,2.9rem); letter-spacing:-.04em}
-.record h2 {font-size:clamp(1.35rem,1.97vw,2rem); line-height:1.23; max-width:46em; font-weight:550; text-wrap:balance}
-.record p {color:var(--muted); margin-top:.58em; font-size:.9em; line-height:1.42}
-.action-label {display:flex; align-items:center; gap:1em; font:500 .82em var(--sans)}
-.action-label .icon {width:2em; height:2em}
-.rows.grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:4%}
-.grid .record {display:flex; flex-direction:column; align-items:stretch; gap:1em; padding:1.45em 0}
-.grid h2 {font-size:clamp(1.15rem,1.55vw,1.62rem); text-wrap:pretty}
-.grid .year {font-size:1.25em}
-.grid .action-label {margin-top:auto; justify-content:flex-end}
+.record {display:grid; grid-template-columns:4.4rem minmax(0,1fr) auto; align-items:baseline; column-gap:1.35rem; padding:1rem .36rem; border-bottom:1px solid var(--line)}
+.catalogue .year {font:600 1.02rem/1.3 var(--serif); font-variant-numeric:lining-nums tabular-nums; color:var(--accent)}
+.record h2 {font-size:var(--work-title); line-height:1.3; letter-spacing:-.018em; font-weight:550; text-wrap:pretty}
+.record p {margin-top:.43rem; font-size:var(--work-small); line-height:1.37; color:var(--muted)}
+.list .source::before {content:" · "}
+.action-label {display:flex; align-items:center; gap:.45rem; color:var(--blue); font:500 .88rem/1.2 var(--sans)}
+.action-label .icon {width:1.5em; height:1.5em}
+.grid .record {grid-template-columns:1fr auto; grid-template-rows:auto 1fr; align-items:start; row-gap:.55rem}
+.grid .record>div {grid-column:1/-1; grid-row:2; min-width:0}
+.grid .source {display:block; margin-top:.2rem; color:var(--muted)}
+.grid .record p {color:#2d4561; margin-top:.6rem}
 .empty {padding:3em 0; text-align:center}
 .empty button {margin-top:1em}
 /* Карточка публикации */
@@ -233,8 +244,6 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .filters button,.tabs :is(a,button) {padding-inline:.48em}
   .lead p {max-width:26em}
   .bio-hero .lead p {max-width:27em}
-  .shelf {padding-inline:2%; column-gap:4%}
-  .record {padding-inline:1%}
   .bio-body aside {padding-right:3%}
   .about-intro>div {width:45%}
 }
@@ -254,8 +263,6 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .filters button,.tabs :is(a,button) {padding:.85em .42em}
   .switch {gap:0}
   .switch button {width:38px}
-  .shelf {grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:6%}
-  .rows.grid {grid-template-columns:repeat(2,minmax(0,1fr))}
   .action-label {gap:.5em}
   .detail {padding:0; grid-template-columns:minmax(0,29%) minmax(0,1fr); column-gap:4%}
   .actions {gap:.8em}
@@ -298,14 +305,9 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .filters button {font-size:1rem; padding:.54em .14em}
   .filters button small {margin-left:.08em}
   .filters button[aria-pressed=true]::after {height:2px; bottom:0}
-  .shelf {grid-template-columns:repeat(2,minmax(0,1fr)); gap:2em 8%; padding-inline:2%}
-  .paper {font-size:clamp(.85rem,2.8vw,1.18rem)}
-  .record {grid-template-columns:1fr auto; gap:.42em 1em; align-items:center; padding:1em 0 1.35em}
-  .record>div {grid-column:1/-1; grid-row:2}
-  .record .year {font-size:1.12rem}
-  .record h2 {font-size:1.25rem; text-wrap:pretty}
-  .record p {font-size:.93rem}
-  .action-label .icon {width:1.6em; height:1.6em}
+  .list .record {grid-template-columns:1fr auto; gap:.42em 1em; align-items:center; padding:1rem 0}
+  .list .record>div {grid-column:1/-1; grid-row:2}
+  .strip:has(+.catalogue) .wrap {min-height:128px}
   .detail,.bio-body,.film,.info {display:flex; flex-direction:column; gap:1.35em}
   .detail {margin-top:1.6em}
   .detail aside {align-self:center; width:clamp(150px,39vw,235px)}
@@ -351,11 +353,9 @@ summary {text-decoration:underline; text-underline-offset:.22em; text-decoration
   .switch {margin-left:auto; align-self:flex-start}
   .switch button {width:34px}
   .filters button {font-size:.93rem; min-height:42px}
-  .rows.grid {column-gap:1em}
-  .grid h2 {font-size:1.05rem}
-  .grid .record p {font-size:.86rem}
-  .title {font-size:.99rem}
-  .shelf {padding-inline:0; gap:1.75em 6%}
+  .catalogue {--work-title:1.12rem; --work-gap:.88rem}
+  .record h2 {line-height:1.36}
+  .strip:has(+.catalogue) h1 {font-size:clamp(1.86rem,7.6vw,2.52rem)}
   .paper {padding:7%; font-size:clamp(.71rem,3.18vw,.96rem)}
   .tabs {justify-content:space-between; gap:.5em}
   .tabs :is(a,button) {font-size:clamp(.79rem,3.42vw,.94rem)}
